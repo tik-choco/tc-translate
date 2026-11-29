@@ -9,6 +9,8 @@ import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
 import { NetworkConsumerIndicator } from './components/NetworkStatusPanel'
 import { Onboarding } from './components/Onboarding'
 import { SettingsModal } from './components/SettingsModal'
+import { AgentApprovalDialog } from './components/AgentToolsSettings'
+import { useAgentTools } from './hooks/useAgentTools'
 import { TabBar, type TabDefinition } from './components/TabBar'
 import { TranslatorPanel } from './components/TranslatorPanel'
 import { useTheme } from './hooks/useTheme'
@@ -41,6 +43,7 @@ function tabIdFromHash(): string {
 
 export function App() {
   const t = useTranslator()
+  const agent = useAgentTools(t.settings, t.providerNeedsSetup)
   const { theme, toggleTheme } = useTheme()
   const [activeTab, setActiveTabState] = useState(() => tabIdFromHash())
   const [messagesVersion, setMessagesVersion] = useState(0)
@@ -331,6 +334,8 @@ export function App() {
           sttSettings={t.sttSettings}
           onUpdateSttSettings={t.updateSttSettings}
           onOpenOnboarding={t.openOnboarding}
+          agentProvider={agent.provider}
+          agentStatus={agent.status}
         />
       ) : null}
 
@@ -343,6 +348,7 @@ export function App() {
           onClose={t.closeOnboarding}
         />
       ) : null}
+      {agent.approval && <AgentApprovalDialog approval={agent.approval} />}
     </main>
   )
 }

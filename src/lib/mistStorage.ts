@@ -12,6 +12,7 @@
 // the same wasm singleton each fully reset the engine with no error/warning).
 
 import { storage_add, storage_get } from '@tik-choco/mistlib-web'
+import { getPersistentNodeId } from '@tik-choco/mistai'
 import { ensureSharedMistNodeReady } from './mistNodeShared'
 import { NODE_ID_STORAGE_KEY } from './network'
 
@@ -20,25 +21,9 @@ const textDecoder = new TextDecoder()
 
 let initPromise: Promise<void> | null = null
 
-function loadOrCreateNodeId(): string {
-  try {
-    const stored = localStorage.getItem(NODE_ID_STORAGE_KEY)
-    if (stored) return stored
-  } catch {
-    // localStorage unavailable; fall through to an in-memory id.
-  }
-  const nodeId = `node-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`
-  try {
-    localStorage.setItem(NODE_ID_STORAGE_KEY, nodeId)
-  } catch {
-    // Best-effort persistence; an in-memory id still works for this session.
-  }
-  return nodeId
-}
-
 async function ensureStorageNodeInit(): Promise<void> {
   if (!initPromise) {
-    initPromise = ensureSharedMistNodeReady(loadOrCreateNodeId()).catch((err) => {
+    initPromise = ensureSharedMistNodeReady(getPersistentNodeId(NODE_ID_STORAGE_KEY)).catch((err) => {
       initPromise = null
       throw err
     })

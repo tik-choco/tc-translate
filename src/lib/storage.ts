@@ -502,7 +502,7 @@ async function hydrateHistoryItem(raw: unknown): Promise<TranslationHistoryItem 
   }
 }
 
-export async function loadHistory(): Promise<TranslationHistoryItem[]> {
+export async function loadHistory(migrate = true): Promise<TranslationHistoryItem[]> {
   let stored: unknown[] = []
   try {
     const parsed = JSON.parse(localStorage.getItem(historyStorageKey) ?? '[]') as unknown
@@ -524,7 +524,7 @@ export async function loadHistory(): Promise<TranslationHistoryItem[]> {
     const bodyCid = (raw as Partial<PersistedHistoryItem>).bodyCid
     return typeof bodyCid !== 'string' || !bodyCid
   })
-  if (needsMigration && items.length > 0) {
+  if (migrate && needsMigration && items.length > 0) {
     saveHistory(items).catch((err) => console.warn('tc-translate: history migration save failed', err))
   }
 

@@ -1,4 +1,5 @@
 import { modelMessages } from './models'
+import { agentToolsMessages } from './agentTools'
 import { languageSpeechCodes } from '../constants'
 import { loadNativeLanguage } from '../lib/storage'
 import { appMessages } from './app'
@@ -12,6 +13,7 @@ export type { UiLanguage } from './types'
 
 const tables: Record<UiLanguage, MessageTable> = {
   en: {
+    ...agentToolsMessages.en,
     ...appMessages.en,
     ...modelMessages.en,
     ...settingsMessages.en,
@@ -20,6 +22,7 @@ const tables: Record<UiLanguage, MessageTable> = {
     ...onboardingMessages.en,
   },
   ja: {
+    ...agentToolsMessages.ja,
     ...appMessages.ja,
     ...modelMessages.ja,
     ...settingsMessages.ja,
@@ -28,6 +31,7 @@ const tables: Record<UiLanguage, MessageTable> = {
     ...onboardingMessages.ja,
   },
   'zh-CN': {
+    ...agentToolsMessages['zh-CN'],
     ...appMessages['zh-CN'],
     ...modelMessages['zh-CN'],
     ...settingsMessages['zh-CN'],
@@ -36,6 +40,7 @@ const tables: Record<UiLanguage, MessageTable> = {
     ...onboardingMessages['zh-CN'],
   },
   'zh-TW': {
+    ...agentToolsMessages['zh-TW'],
     ...appMessages['zh-TW'],
     ...modelMessages['zh-TW'],
     ...settingsMessages['zh-TW'],

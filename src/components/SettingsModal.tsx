@@ -5,12 +5,15 @@ import { languageOptionLabel } from '../lib/language'
 import type { SttSettings } from '../types'
 import { useMicrophones } from '../hooks/useMicrophones'
 import { MistBuildBanner } from './MistBuildBanner'
+import { AgentToolsSettings } from './AgentToolsSettings'
+import type { Provider, ProviderStatus } from '@tik-choco/mistlib-mcp'
 
 type SettingsModalProps = {
   nativeLanguage: string; onUpdateNativeLanguage: (next: string) => void;
   localSettings: LlmSettingsLocalAdapter; onClose: () => void;
   sttSettings: SttSettings; onUpdateSttSettings: (next: SttSettings) => void;
   onOpenOnboarding: () => void;
+  agentProvider: Provider | null; agentStatus: ProviderStatus;
 }
 
 export function SettingsModal(props: SettingsModalProps) {
@@ -35,6 +38,7 @@ export function SettingsModal(props: SettingsModalProps) {
     extraSections={tab => tab === 'connection' ? <>
       <button type="button" class="link-button" onClick={props.onOpenOnboarding}>{t('ob-reopen')}</button>
       <MistBuildBanner />
+      <AgentToolsSettings provider={props.agentProvider} status={props.agentStatus} />
     </> : null}
   />
 }

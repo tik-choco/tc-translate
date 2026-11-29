@@ -1,5 +1,6 @@
 import path from 'node:path'
-import { defineConfig, loadEnv } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from 'vite'
 import preact from '@preact/preset-vite'
 
 // https://vite.dev/config/
@@ -18,6 +19,9 @@ export default defineConfig(({ mode }) => {
   // '' as the prefix: loadEnv only exposes VITE_-prefixed keys by default, and
   // MISTLIB_LOCAL is build-time config that must never reach client code.
   const localEngine = loadEnv(mode, process.cwd(), '').MISTLIB_LOCAL
+  // A file: dependency is a linked package outside the app root during
+  // development. Allow its own assets (including the SDK's Noise wasm).
+  const mcpRoot = path.resolve(path.dirname(fileURLToPath(import.meta.resolve('@tik-choco/mistlib-mcp'))), '..')
   const alias: Record<string, string> = {}
   let localEnginePath: string | undefined
   if (localEngine) {
@@ -32,13 +36,11 @@ export default defineConfig(({ mode }) => {
   optimizeDeps: { exclude: ['@tik-choco/mistlib', '@tik-choco/mistlib-web'] },
   resolve: { alias },
   define: { __MISTLIB_SOURCE__: JSON.stringify(localEngine ? 'local' : 'registry') },
-  // The dev server refuses to serve files outside the project root
-  // (server.fs.allow) — and the local engine lives outside it. Widen the
-  // allow list to exactly the aliased pkg dir (plus the project root) only
-  // while MISTLIB_LOCAL is active; the production build is unaffected.
+  // Keep dev access confined to the workspace and the explicitly used
+  // package roots. The production build is unaffected.
   server: {
     fs: {
-      allow: localEnginePath ? [process.cwd(), localEnginePath] : undefined,
+      allow: [searchForWorkspaceRoot(process.cwd()), mcpRoot, ...(localEnginePath ? [localEnginePath] : [])],
     },
   },
   }
