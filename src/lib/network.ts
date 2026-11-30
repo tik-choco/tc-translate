@@ -4,6 +4,7 @@ import { createSharedMistNode } from './mistNodeShared'
 export const NODE_ID_STORAGE_KEY = 'tc-translate-mistllm-node-id-v1'
 export const rooms = createRoomConsumers(createSharedMistNode, {
   nodeIdStorageKey: NODE_ID_STORAGE_KEY, requestTimeoutMs: 120_000, providerWaitTimeoutMs: 30_000,
+  retry: true,
 })
 export const { roomConsumer, disconnectRoom, requestRoomChat: requestNetworkChat,
   requestRoomTts: requestNetworkTts, requestRoomStt: requestNetworkStt,
