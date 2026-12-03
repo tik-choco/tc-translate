@@ -9,15 +9,22 @@ export function AgentToolsSettings({ provider, status }: { provider: Provider | 
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  const pairing = useRef(false)
   async function pair() {
-    if (!provider || busy || !code.trim()) return
+    const entered = code.trim()
+    if (!provider || busy || pairing.current || !entered) return
+    pairing.current = true
     setBusy(true)
     setError(false)
-    const entered = code.trim()
-    setCode('')
-    try { await provider.pair(entered) }
+    try {
+      await provider.pair(entered)
+      setCode('')
+    }
     catch { setError(true) }
-    finally { setBusy(false) }
+    finally {
+      pairing.current = false
+      setBusy(false)
+    }
   }
   async function unpair() {
     if (!provider || busy) return
