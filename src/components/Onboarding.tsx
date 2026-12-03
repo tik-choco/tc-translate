@@ -5,7 +5,7 @@
 // Ported from tc-books' src/components/Onboarding.tsx.
 
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
-import { useEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useState } from 'preact/hooks'
 import {
   ArrowLeft,
   ArrowRight,
@@ -53,14 +53,17 @@ function ModelField({ value, baseUrl, apiKey, onChange }: { value: string; baseU
   const [options, setOptions] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setOptions([])
     setLoading(false)
     if (!baseUrl.trim()) return
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
       setLoading(true)
-      try { setOptions(await fetchModelIds({ baseUrl, apiKey }, controller.signal)) }
-      catch { /* Keep the previous list and allow manual entry. */ }
+      try {
+        const models = await fetchModelIds({ baseUrl, apiKey }, controller.signal)
+        if (!controller.signal.aborted) setOptions(models)
+      } catch { /* Allow manual entry when discovery fails. */ }
       finally { if (!controller.signal.aborted) setLoading(false) }
     }, 300)
     return () => { window.clearTimeout(timer); controller.abort() }
