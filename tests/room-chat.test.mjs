@@ -1,24 +1,13 @@
-// Run: node --experimental-test-module-mocks --test tests/room-chat.test.mjs
 import assert from 'node:assert/strict'
-import { registerHooks } from 'node:module'
 import { after, mock, test } from 'node:test'
 import { createRoomConsumers, decode, encode, EVENT_RAW, requestRoomChat, requestRoomOpenAi } from '@tik-choco/mistai'
 
-// Node strips TypeScript; resolve the app's extensionless Vite imports.
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith('.') && context.parentURL?.includes('/src/') && !/\.[a-z]+$/i.test(specifier)) {
-      return nextResolve(`${specifier}.ts`, context)
-    }
-    return nextResolve(specifier, context)
-  },
-})
 const networkMock = mock.module(new URL('../src/lib/network.ts', import.meta.url).href, {
   namedExports: { requestNetworkChat: requestRoomChat, requestNetworkOpenAi: requestRoomOpenAi },
 })
 const { requestChatCompletion } = await import('../src/lib/llm.ts')
 const { readImageText } = await import('../src/lib/api.ts')
-after(() => { networkMock.restore(); hooks.deregister() })
+after(() => networkMock.restore())
 
 const roomId = 'effort-test-room'
 const model = 'test-model'

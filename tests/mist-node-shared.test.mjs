@@ -25,9 +25,6 @@ const hooks = registerHooks({
     if (specifier === '@tik-choco/mistlib-web' && context.parentURL?.includes('/src/')) {
       return { url: 'test-mist-node:wrapper', shortCircuit: true }
     }
-    if (specifier.startsWith('.') && context.parentURL?.includes('/src/') && !/\.[a-z]+$/i.test(specifier)) {
-      specifier += '.ts'
-    }
     return next(specifier, context)
   },
   load(url, context, next) {
