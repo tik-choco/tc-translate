@@ -59,7 +59,7 @@ export const featureMessages = defineMessages({
     'reply-own-placeholder': 'Write your reply...',
     'reply-translate-button': 'Translate reply',
     'reply-translating': 'Translating your reply',
-    'reply-empty': 'Your translated reply will appear here',
+    'reply-empty': 'Paste the message you received, write your reply, then press Ctrl+Enter to translate it.',
     'reply-backcheck-label': 'Back-translation',
   },
   ja: {
@@ -118,7 +118,7 @@ export const featureMessages = defineMessages({
     'reply-own-placeholder': '返信を入力してください...',
     'reply-translate-button': '返信を翻訳',
     'reply-translating': '返信を翻訳中',
-    'reply-empty': '翻訳された返信はここに表示されます',
+    'reply-empty': '受け取ったメッセージを貼り付け、返信を書いてから Ctrl+Enter で翻訳します。',
     'reply-backcheck-label': '逆翻訳',
   },
   'zh-CN': {
@@ -177,7 +177,7 @@ export const featureMessages = defineMessages({
     'reply-own-placeholder': '输入你的回复...',
     'reply-translate-button': '翻译回复',
     'reply-translating': '正在翻译回复',
-    'reply-empty': '翻译后的回复将显示在此处',
+    'reply-empty': '粘贴收到的消息，写好回复，然后按 Ctrl+Enter 翻译回复。',
     'reply-backcheck-label': '回译',
   },
   'zh-TW': {
@@ -236,7 +236,7 @@ export const featureMessages = defineMessages({
     'reply-own-placeholder': '輸入你的回覆...',
     'reply-translate-button': '翻譯回覆',
     'reply-translating': '正在翻譯回覆',
-    'reply-empty': '翻譯後的回覆將顯示於此',
+    'reply-empty': '貼上收到的訊息，寫好回覆，然後按 Ctrl+Enter 翻譯回覆。',
     'reply-backcheck-label': '回譯',
   },
 })

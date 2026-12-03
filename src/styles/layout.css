@@ -186,13 +186,6 @@
   min-height: 220px;
 }
 
-/* Two classes so this reliably beats `.text-pane { display: flex }` (input.css,
-   imported later) — equal single-class specificity would otherwise let source
-   order decide, and the flex rule was silently winning. */
-.text-pane.output-pane-collapsed {
-  display: none;
-}
-
 .language-select {
   position: relative;
 }

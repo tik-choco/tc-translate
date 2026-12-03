@@ -563,7 +563,7 @@ export function TranslatorPanel({
           </div>
         </div>
 
-        <section class={`text-pane output-pane ${hasOutput ? '' : 'output-pane-collapsed'}`} aria-live="polite">
+        <section class="text-pane output-pane" aria-live="polite">
           {mode === 'proofread' ? (
             <ProofreadOutput
               status={proofreadStatus}
