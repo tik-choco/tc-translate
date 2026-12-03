@@ -8,6 +8,7 @@ import { detectScript, speechCodeForScript } from '../lib/language'
 import { AutoOptionsPicker } from './AutoOptionsPicker'
 import { ExampleOutput } from './ExampleOutput'
 import { ExplainOutput } from './ExplainOutput'
+import { MoreActionsMenu } from './MoreActionsMenu'
 import { NuancePicker } from './NuancePicker'
 import { PerformanceModeSwitch } from './PerformanceModeSwitch'
 import { ProofreadOutput } from './ProofreadOutput'
@@ -381,83 +382,91 @@ export function TranslatorPanel({
                 }
               }}
             />
+            {/* Grouped by role, left to right: nuance | voice | input. The
+                DOM order matches what's on screen so Tab moves left to right. */}
             <div class="input-actions">
-              <button
-                type="button"
-                class="file-upload-button"
-                onClick={() => (fileInputRef as { current: HTMLInputElement | null }).current?.click()}
-                title={t('translator-add-file')}
-                aria-label={t('translator-add-file')}
-              >
-                <FileUp size={18} />
-              </button>
-              {sourceText || imageInput ? (
-                <button
-                  type="button"
-                  class="clear-input-button"
-                  onClick={onClearInput}
-                  title={t('translator-clear-input')}
-                  aria-label={t('translator-clear-input')}
-                >
-                  <X size={17} />
-                </button>
-              ) : null}
-              {canSpeakSource ? (
-                <button
-                  type="button"
-                  class="speak-input-button"
-                  onClick={() => onSpeak(sourceText, sourceSpeechLang, sourceSpeechId)}
-                  title={
-                    speakingId === sourceSpeechId ? t('translator-stop-reading') : t('translator-read-input-aloud')
-                  }
-                  aria-label={
-                    speakingId === sourceSpeechId ? t('translator-stop-reading') : t('translator-read-input-aloud')
-                  }
-                >
-                  {speechLoadingId === sourceSpeechId ? (
-                    <LoaderCircle size={16} class="spin" />
-                  ) : speakingId === sourceSpeechId ? (
-                    <Square size={16} />
-                  ) : (
-                    <Volume2 size={16} />
-                  )}
-                </button>
-              ) : null}
-              {canSpeakSource && speechDownloadSupported ? (
-                <button
-                  type="button"
-                  class="download-input-button"
-                  onClick={() => onDownloadSpeech(sourceText, sourceSpeechId)}
-                  title={t('translator-download-audio')}
-                  aria-label={t('translator-download-audio')}
-                  disabled={speechDownloadingId === sourceSpeechId}
-                >
-                  {speechDownloadingId === sourceSpeechId ? (
-                    <LoaderCircle size={16} class="spin" />
-                  ) : (
-                    <Download size={16} />
-                  )}
-                </button>
-              ) : null}
-              {micSupported ? (
-                <button
-                  type="button"
-                  class={`mic-input-button ${isRecording ? 'recording' : ''}`}
-                  onClick={onToggleRecording}
-                  disabled={isTranscribing}
-                  title={
-                    isRecording
-                      ? t('translator-stop-recording')
-                      : isTranscribing
-                        ? t('translator-transcribing')
-                        : t('translator-record-voice')
-                  }
-                  aria-label={isRecording ? t('translator-stop-recording') : t('translator-record-voice')}
-                >
-                  {isTranscribing ? <LoaderCircle size={16} class="spin" /> : <Mic size={16} />}
-                </button>
-              ) : null}
               <NuancePicker nuance={nuance} onChange={onNuanceChange} />
+              {micSupported || canSpeakSource ? (
+                <div class="input-action-group" role="group" aria-label={t('translator-input-group-voice')}>
+                  {micSupported ? (
+                    <button
+                      type="button"
+                      class={`mic-input-button ${isRecording ? 'recording' : ''}`}
+                      onClick={onToggleRecording}
+                      disabled={isTranscribing}
+                      title={
+                        isRecording
+                          ? t('translator-stop-recording')
+                          : isTranscribing
+                            ? t('translator-transcribing')
+                            : t('translator-record-voice')
+                      }
+                      aria-label={isRecording ? t('translator-stop-recording') : t('translator-record-voice')}
+                    >
+                      {isTranscribing ? <LoaderCircle size={16} class="spin" /> : <Mic size={16} />}
+                    </button>
+                  ) : null}
+                  {canSpeakSource ? (
+                    <button
+                      type="button"
+                      class="speak-input-button"
+                      onClick={() => onSpeak(sourceText, sourceSpeechLang, sourceSpeechId)}
+                      title={
+                        speakingId === sourceSpeechId ? t('translator-stop-reading') : t('translator-read-input-aloud')
+                      }
+                      aria-label={
+                        speakingId === sourceSpeechId ? t('translator-stop-reading') : t('translator-read-input-aloud')
+                      }
+                    >
+                      {speechLoadingId === sourceSpeechId ? (
+                        <LoaderCircle size={16} class="spin" />
+                      ) : speakingId === sourceSpeechId ? (
+                        <Square size={16} />
+                      ) : (
+                        <Volume2 size={16} />
+                      )}
+                    </button>
+                  ) : null}
+                  {canSpeakSource && speechDownloadSupported ? (
+                    <button
+                      type="button"
+                      class="download-input-button"
+                      onClick={() => onDownloadSpeech(sourceText, sourceSpeechId)}
+                      title={t('translator-download-audio')}
+                      aria-label={t('translator-download-audio')}
+                      disabled={speechDownloadingId === sourceSpeechId}
+                    >
+                      {speechDownloadingId === sourceSpeechId ? (
+                        <LoaderCircle size={16} class="spin" />
+                      ) : (
+                        <Download size={16} />
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              <div class="input-action-group" role="group" aria-label={t('translator-input-group-add')}>
+                {sourceText || imageInput ? (
+                  <button
+                    type="button"
+                    class="clear-input-button"
+                    onClick={onClearInput}
+                    title={t('translator-clear-input')}
+                    aria-label={t('translator-clear-input')}
+                  >
+                    <X size={17} />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  class="file-upload-button"
+                  onClick={() => (fileInputRef as { current: HTMLInputElement | null }).current?.click()}
+                  title={t('translator-add-file')}
+                  aria-label={t('translator-add-file')}
+                >
+                  <FileUp size={18} />
+                </button>
+              </div>
             </div>
             {imageInput ? (
               <div class="image-chip">
@@ -494,57 +503,66 @@ export function TranslatorPanel({
                 onCopyChange={onAutoCopyChange}
               />
             </div>
+            {/* Secondary tools share one menu so Translate reads as the main
+                action; the menu names the tool whose result is showing. */}
+            <MoreActionsMenu
+              setupHint={providerNeedsSetup ? t('translator-setup-required-hint') : undefined}
+              actions={[
+                {
+                  id: 'proofread',
+                  label: t('translator-proofread'),
+                  hint: t('translator-proofread-hint'),
+                  icon: <PenLine size={16} />,
+                  onSelect: onProofread,
+                  disabled: !canProofread || proofreadStatus === 'loading',
+                  loading: proofreadStatus === 'loading',
+                  current: mode === 'proofread',
+                },
+                {
+                  id: 'explain',
+                  label: t('translator-explain'),
+                  hint: t('translator-explain-hint'),
+                  icon: <BookOpen size={16} />,
+                  onSelect: onExplain,
+                  disabled: !canExplain || explainStatus === 'loading',
+                  loading: explainStatus === 'loading',
+                  current: mode === 'explain',
+                },
+                {
+                  id: 'example',
+                  label: t('translator-example'),
+                  hint: t('translator-example-hint'),
+                  icon: <NotebookText size={16} />,
+                  onSelect: onExample,
+                  disabled: !canExample || exampleStatus === 'loading',
+                  loading: exampleStatus === 'loading',
+                  current: mode === 'example',
+                },
+              ]}
+            />
+            {/* The shortcut lives in the tooltip (and aria-keyshortcuts)
+                rather than a second caption, and the button shrinks to its
+                icon on phones, so it doesn't crowd the Translate button. */}
             <button
               type="button"
-              class={`secondary-button ${proofreadStatus === 'loading' ? 'loading' : ''}`}
-              onClick={onProofread}
-              disabled={!canProofread || proofreadStatus === 'loading'}
-              title={providerNeedsSetup ? t('translator-setup-required-hint') : t('translator-proofread')}
+              class="secondary-button paste-translate-button"
+              onClick={onPasteAndTranslate}
+              disabled={!canPasteAndTranslate || status === 'loading'}
+              title={
+                providerNeedsSetup
+                  ? t('translator-setup-required-hint')
+                  : `${t('translator-paste-and-translate')} (Ctrl + Shift + Enter)`
+              }
+              aria-label={t('translator-paste-and-translate')}
+              aria-keyshortcuts="Control+Shift+Enter"
             >
-              {proofreadStatus === 'loading' ? <LoaderCircle size={16} /> : <PenLine size={16} />}
-              {t('translator-proofread')}
+              <ClipboardPaste size={16} aria-hidden="true" />
+              <span class="paste-translate-label">{t('translator-paste-and-translate')}</span>
             </button>
-            <button
-              type="button"
-              class={`secondary-button ${explainStatus === 'loading' ? 'loading' : ''}`}
-              onClick={onExplain}
-              disabled={!canExplain || explainStatus === 'loading'}
-              title={providerNeedsSetup ? t('translator-setup-required-hint') : t('translator-explain')}
-            >
-              {explainStatus === 'loading' ? <LoaderCircle size={16} /> : <BookOpen size={16} />}
-              {t('translator-explain')}
-            </button>
-            <button
-              type="button"
-              class={`secondary-button ${exampleStatus === 'loading' ? 'loading' : ''}`}
-              onClick={onExample}
-              disabled={!canExample || exampleStatus === 'loading'}
-              title={providerNeedsSetup ? t('translator-setup-required-hint') : t('translator-example')}
-            >
-              {exampleStatus === 'loading' ? <LoaderCircle size={16} /> : <NotebookText size={16} />}
-              {t('translator-example')}
-            </button>
-            <div class="button-with-hint">
+            <div class="button-with-hint translate-button-wrap">
               <button
                 type="button"
-                class="secondary-button paste-translate-button"
-                onClick={onPasteAndTranslate}
-                disabled={!canPasteAndTranslate || status === 'loading'}
-                title={
-                  providerNeedsSetup
-                    ? t('translator-setup-required-hint')
-                    : `${t('translator-paste-and-translate')} (Ctrl + Shift + Enter)`
-                }
-              >
-                <ClipboardPaste size={16} />
-                {t('translator-paste-and-translate')}
-              </button>
-              <span class="shortcut-hint">Ctrl + Shift + Enter</span>
-            </div>
-            <div class="button-with-hint">
-              <button
-                type="button"
-                class={`primary-button ${status === 'loading' ? 'loading' : ''}`}
+                class={`primary-button translate-button ${status === 'loading' ? 'loading' : ''}`}
                 onClick={status === 'loading' ? onCancelTranslate : onTranslate}
                 disabled={status !== 'loading' && !canTranslate}
                 title={

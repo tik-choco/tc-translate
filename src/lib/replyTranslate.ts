@@ -135,7 +135,7 @@ export async function checkReplyBackTranslation(params: {
         content:
           'Compare the independently produced backTranslatedText with ownReply (what the user originally wrote) to identify meaning drift, omissions, additions, and tone/register problems. Return only JSON of the shape {"verdict": "...", "issues": ["..."]}. Write "verdict" and "issues" in nativeLanguage. Keep issues short and concrete. Use an empty issues array when the meaning is preserved. Do not rewrite the back-translation.' +
           (intendedNuance
-            ? ' The reply was intentionally adjusted to intendedNuance (relationship register, stance, impression, and/or emotion). Do not report register, politeness, stance, sentence-ending style, emotional coloring, emoji, or kaomoji that match intendedNuance as issues; still report meaning drift.'
+            ? ' The reply was intentionally adjusted to intendedNuance (relationship register, stance, impression, emotion, and/or spoken or written style). Do not report register, politeness, stance, sentence-ending style, spoken or written wording, emotional coloring, emoji, or kaomoji that match intendedNuance as issues; still report meaning drift.'
             : ''),
       },
       {

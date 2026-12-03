@@ -142,22 +142,38 @@
     left: auto;
   }
 
-  /* Main actions first, as an even pair (Paste & translate | Translate),
-     then Proofread / Explain / Examples sharing the next row. */
-  .submit-row > .button-with-hint {
-    order: 1;
-    flex: 1 1 calc(50% - 4px);
+  /* One row: More actions | Paste (icon only) | Translate, with Translate
+     taking the remaining width so it's the obvious thumb target. Every
+     button gets a 44px touch height. */
+  .submit-row .more-actions-button,
+  .submit-row .paste-translate-button,
+  .submit-row .translate-button {
+    min-height: 44px;
   }
 
-  .submit-row > .button-with-hint > button {
+  .submit-row .paste-translate-button {
+    width: 44px;
+    padding: 0;
+    flex: none;
+  }
+
+  .submit-row .paste-translate-label {
+    display: none;
+  }
+
+  .submit-row > .translate-button-wrap {
+    flex: 1 1 auto;
+  }
+
+  .submit-row > .translate-button-wrap > button {
     flex: 1;
     justify-content: center;
   }
 
-  .submit-row > .secondary-button {
-    order: 2;
-    flex: 1 1 0;
-    justify-content: center;
+  /* The menu button sits at the left edge on phones: open rightwards. */
+  .submit-row .more-actions-menu {
+    right: auto;
+    left: 0;
   }
 
   textarea {

@@ -1,6 +1,6 @@
-import { HeartHandshake, Pause, SmilePlus } from 'lucide-preact'
+import { ChevronDown, HeartHandshake, Pause, SmilePlus } from 'lucide-preact'
 import { memo } from 'preact/compat'
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   defaultNuance,
   intimacyLevels,
@@ -9,6 +9,7 @@ import {
   nuanceEmotions,
   nuanceMoods,
   nuanceStances,
+  nuanceStyles,
 } from '../constants'
 import { t } from '../i18n'
 import { emojiForEmotion, hasNuanceSettings, isNuanceActive } from '../lib/nuance'
@@ -68,11 +69,13 @@ type NuancePickerProps = {
   onChange: (nuance: TranslationNuance) => void
 }
 
-// Text labels for the active (non-default) intimacy, stance, moods, and
-// decoration, in order.
+// Text labels for the active (non-default) intimacy, style, stance, moods,
+// and decoration, in order.
 function nuanceLabels(nuance: TranslationNuance): string[] {
+  const style = nuance.style ?? 'auto'
   return [
     ...(nuance.intimacy !== 'neutral' ? [t(`translator-nuance-intimacy-${nuance.intimacy}`)] : []),
+    ...(style !== 'auto' ? [t(`translator-nuance-style-${style}`)] : []),
     ...(nuance.stance !== 'equal' ? [t(`translator-nuance-stance-${nuance.stance}`)] : []),
     ...nuance.moods.map((mood) => t(`translator-nuance-mood-${mood}`)),
     ...(nuance.decoration !== 'none' ? [t(`translator-nuance-decoration-${nuance.decoration}`)] : []),
@@ -87,12 +90,23 @@ export function nuanceSummary(nuance: TranslationNuance | null | undefined): str
   return parts.join(' · ')
 }
 
+// Settings under "More options": how many differ from the default.
+function advancedSettingCount(nuance: TranslationNuance): number {
+  return Number(nuance.stance !== 'equal') + Number(nuance.moods.length > 0) + Number(nuance.decoration !== 'none')
+}
+
 // Lives in the input's bottom-right action row. Collapsed it's a single icon
 // button (or a small teal pill summarizing the active nuance); expanded it
-// opens a popover below the input with the intimacy slider and emotion palette.
+// opens a popover below the input. The everyday choices (relationship, style,
+// emotion) come first; stance, mood, and decoration fold under "More options".
 export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: NuancePickerProps) {
   const [open, setOpen] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const advancedId = useId()
+  const style = nuance.style ?? 'auto'
+  const advancedCount = advancedSettingCount(nuance)
   const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
   // More content below the popover's visible area: shows a bottom fade so the
   // cut-off edge reads as "scroll for more" rather than the end of the panel.
@@ -155,7 +169,7 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
       document.removeEventListener('scroll', refit, true)
       el.removeEventListener('scroll', updateMoreBelow)
     }
-  }, [open])
+  }, [open, advancedOpen])
 
   useEffect(() => {
     if (!open) return
@@ -164,7 +178,10 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
       if (!rootRef.current?.contains(event.target as Node | null)) setOpen(false)
     }
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      // Keep keyboard users where they were instead of dropping focus to <body>.
+      if (rootRef.current?.contains(document.activeElement)) buttonRef.current?.focus()
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
@@ -178,6 +195,7 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
   return (
     <div class="nuance-picker" ref={rootRef}>
       <button
+        ref={buttonRef}
         type="button"
         class={`nuance-button ${active ? 'active' : ''} ${paused ? 'paused' : ''} ${open ? 'open' : ''}`}
         onClick={() => setOpen((current) => !current)}
@@ -232,34 +250,28 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
             value={nuance.intimacy}
             onChange={(intimacy) => onChange({ ...nuance, intimacy })}
           />
-          <NuanceSlider
-            group="stance"
-            levels={nuanceStances}
-            value={nuance.stance}
-            onChange={(stance) => onChange({ ...nuance, stance })}
-          />
+          {/* Spoken vs written: independent of the relationship above, which
+              keeps deciding how polite the wording is. */}
           <div class="nuance-section">
             <div class="nuance-section-head">
-              <span class="nuance-section-title">{t('translator-nuance-mood')}</span>
-              <span class="nuance-limit">{t('translator-nuance-mood-limit', { count: maxNuanceMoods })}</span>
+              <span class="nuance-section-title">{t('translator-nuance-style')}</span>
             </div>
-            <div class="nuance-moods" role="group" aria-label={t('translator-nuance-mood')}>
-              {nuanceMoods.map((mood) => {
-                const selected = nuance.moods.includes(mood)
-                return (
-                  <button
-                    type="button"
-                    key={mood}
-                    aria-pressed={selected}
-                    class={`nuance-mood ${selected ? 'selected' : ''}`}
-                    onClick={() => toggleMood(mood)}
-                    disabled={!selected && moodLimitReached}
-                  >
-                    {t(`translator-nuance-mood-${mood}`)}
-                  </button>
-                )
-              })}
+            <div class="nuance-styles" role="radiogroup" aria-label={t('translator-nuance-style')}>
+              {nuanceStyles.map((option) => (
+                <button
+                  type="button"
+                  role="radio"
+                  key={option}
+                  aria-checked={style === option}
+                  class={`nuance-style ${style === option ? 'selected' : ''}`}
+                  onClick={() => onChange({ ...nuance, style: option })}
+                  title={t(`translator-nuance-style-${option}-hint`)}
+                >
+                  {t(`translator-nuance-style-${option}`)}
+                </button>
+              ))}
             </div>
+            <p class="nuance-hint">{t(`translator-nuance-style-${style}-hint`)}</p>
           </div>
           <div class="nuance-section">
             <div class="nuance-section-head">
@@ -295,26 +307,70 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
               ))}
             </div>
           </div>
-          <div class="nuance-section">
-            <span class="nuance-section-title">{t('translator-nuance-decoration')}</span>
-            <div class="nuance-decorations" role="radiogroup" aria-label={t('translator-nuance-decoration')}>
-              {nuanceDecorations.map((decoration) => (
-                <button
-                  type="button"
-                  role="radio"
-                  key={decoration}
-                  aria-checked={nuance.decoration === decoration}
-                  class={`nuance-decoration ${nuance.decoration === decoration ? 'selected' : ''}`}
-                  onClick={() => onChange({ ...nuance, decoration })}
-                >
-                  {t(`translator-nuance-decoration-${decoration}`)}
-                  {decoration === 'none' ? null : (
-                    <span class="nuance-decoration-sample" aria-hidden="true">
-                      {decoration === 'emoji' ? '😊' : decoration === 'kaomoji' ? '(^^)' : '😊(^^)'}
-                    </span>
-                  )}
-                </button>
-              ))}
+          <button
+            type="button"
+            class={`nuance-advanced-toggle ${advancedOpen ? 'open' : ''}`}
+            aria-expanded={advancedOpen}
+            aria-controls={advancedId}
+            onClick={() => setAdvancedOpen((current) => !current)}
+          >
+            <span>{t('translator-nuance-advanced')}</span>
+            {advancedCount ? (
+              <span class="nuance-advanced-count">{t('translator-nuance-advanced-count', { count: advancedCount })}</span>
+            ) : null}
+            <ChevronDown size={15} aria-hidden="true" class="nuance-advanced-chevron" />
+          </button>
+          <div class="nuance-advanced" id={advancedId} hidden={!advancedOpen}>
+            <NuanceSlider
+              group="stance"
+              levels={nuanceStances}
+              value={nuance.stance}
+              onChange={(stance) => onChange({ ...nuance, stance })}
+            />
+            <div class="nuance-section">
+              <div class="nuance-section-head">
+                <span class="nuance-section-title">{t('translator-nuance-mood')}</span>
+                <span class="nuance-limit">{t('translator-nuance-mood-limit', { count: maxNuanceMoods })}</span>
+              </div>
+              <div class="nuance-moods" role="group" aria-label={t('translator-nuance-mood')}>
+                {nuanceMoods.map((mood) => {
+                  const selected = nuance.moods.includes(mood)
+                  return (
+                    <button
+                      type="button"
+                      key={mood}
+                      aria-pressed={selected}
+                      class={`nuance-mood ${selected ? 'selected' : ''}`}
+                      onClick={() => toggleMood(mood)}
+                      disabled={!selected && moodLimitReached}
+                    >
+                      {t(`translator-nuance-mood-${mood}`)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div class="nuance-section">
+              <span class="nuance-section-title">{t('translator-nuance-decoration')}</span>
+              <div class="nuance-decorations" role="radiogroup" aria-label={t('translator-nuance-decoration')}>
+                {nuanceDecorations.map((decoration) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    key={decoration}
+                    aria-checked={nuance.decoration === decoration}
+                    class={`nuance-decoration ${nuance.decoration === decoration ? 'selected' : ''}`}
+                    onClick={() => onChange({ ...nuance, decoration })}
+                  >
+                    {t(`translator-nuance-decoration-${decoration}`)}
+                    {decoration === 'none' ? null : (
+                      <span class="nuance-decoration-sample" aria-hidden="true">
+                        {decoration === 'emoji' ? '😊' : decoration === 'kaomoji' ? '(^^)' : '😊(^^)'}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <div class="nuance-footer">

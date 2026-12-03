@@ -101,6 +101,10 @@ export type NuanceStance = 'humble' | 'modest' | 'equal' | 'assertive' | 'domina
 // Emoji and/or kaomoji (text faces like (＾▽＾)) appended to the translation.
 export type NuanceDecoration = 'none' | 'emoji' | 'kaomoji' | 'both'
 
+// Spoken vs written wording of the translation, a separate axis from
+// politeness (the relationship sets that). 'auto' leaves it to the model.
+export type NuanceStyle = 'auto' | 'spoken' | 'written'
+
 export type TranslationNuance = {
   intimacy: Intimacy
   // Absent in values saved before stance existed (read as 'equal').
@@ -110,6 +114,8 @@ export type TranslationNuance = {
   emotion: NuanceEmotion | null
   // Replaced the old `addEmoji: boolean` (read as 'emoji' when true).
   decoration: NuanceDecoration
+  // Absent in values saved before the style choice existed (read as 'auto').
+  style: NuanceStyle
   // Temporarily off (e.g. while translating the other person's words) without
   // losing the settings above. Absent in values saved before pausing existed.
   paused: boolean

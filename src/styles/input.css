@@ -145,15 +145,26 @@ textarea {
 }
 
 /* Actions live in the bottom-right corner so text and placeholder never
-   flow underneath them (up to four buttons can be visible at once, which
-   no fixed right-padding on the textarea could reasonably clear). */
+   flow underneath them (up to six buttons can be visible at once, which
+   no fixed right-padding on the textarea could reasonably clear). They sit in
+   role groups (nuance | voice | input), split by a thin divider; DOM order
+   is the visual order, so Tab moves left to right. */
 .input-actions {
   position: absolute;
   right: 12px;
   bottom: 12px;
   display: flex;
-  flex-direction: row-reverse;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Kept unpositioned (like .nuance-picker) so the nuance popover still
+   anchors to .input-actions. */
+.input-action-group {
+  display: flex;
+  gap: 6px;
+  padding-left: 7px;
+  border-left: 1px solid var(--border);
 }
 
 .file-upload-button,
@@ -510,6 +521,126 @@ textarea {
 .primary-button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* "More actions" (Proofread / Explain / Examples) menu button + menu. */
+.more-actions {
+  position: relative;
+  display: flex;
+}
+
+.more-actions-button {
+  gap: 6px;
+  color: var(--text);
+}
+
+.more-actions-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.more-actions-button.open {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+/* A tool's result is on screen: the button carries its name, in teal. */
+.more-actions-button.has-current {
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+
+.more-actions-chevron {
+  color: var(--text-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.more-actions-button.open .more-actions-chevron {
+  transform: rotate(180deg);
+}
+
+.more-actions-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: min(280px, calc(100vw - 48px));
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+  animation: soft-rise 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.more-actions-item {
+  min-height: 48px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-actions-item:hover:not([aria-disabled='true']),
+.more-actions-item:focus-visible {
+  background: var(--surface-2);
+  outline: none;
+}
+
+.more-actions-item:focus-visible {
+  border-color: var(--focus);
+}
+
+.more-actions-item[aria-disabled='true'] {
+  cursor: default;
+}
+
+.more-actions-item[aria-disabled='true'] .more-actions-icon,
+.more-actions-item[aria-disabled='true'] strong {
+  opacity: 0.5;
+}
+
+.more-actions-icon {
+  display: inline-flex;
+  padding-top: 1px;
+  color: var(--text-muted);
+}
+
+.more-actions-item.current .more-actions-icon,
+.more-actions-item.current strong {
+  color: var(--primary);
+}
+
+.more-actions-text {
+  display: grid;
+  gap: 2px;
+}
+
+.more-actions-text strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+.more-actions-text small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-actions-menu {
+    animation: none;
+  }
 }
 
 /* Mode switch + shortcut hint on the left; the action buttons stay right. */
@@ -895,6 +1026,112 @@ textarea {
   white-space: nowrap;
 }
 
+/* Style (auto / spoken / written): same segmented look as the decoration
+   picker, one row of three. */
+.nuance-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+}
+
+.nuance-style {
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.nuance-style:hover,
+.nuance-style:focus-visible {
+  color: var(--text-strong);
+  outline: none;
+}
+
+.nuance-style:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.nuance-style.selected {
+  border-color: var(--primary-border);
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-1);
+}
+
+/* "More options" disclosure: stance, mood, and decoration live behind it so
+   the popover opens short, with the everyday choices first. */
+.nuance-advanced-toggle {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.nuance-advanced-toggle:hover,
+.nuance-advanced-toggle:focus-visible {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.nuance-advanced-toggle:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.nuance-advanced-count {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.nuance-advanced-chevron {
+  margin-left: auto;
+  color: var(--text-muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.nuance-advanced-toggle.open .nuance-advanced-chevron {
+  transform: rotate(180deg);
+}
+
+.nuance-advanced {
+  display: grid;
+  gap: 12px;
+}
+
+.nuance-advanced[hidden] {
+  display: none;
+}
+
 /* Sticky so the pause toggle stays reachable while the sections scroll. The
    negative offset/margins cancel the popover's 14px padding so the header's
    background covers content scrolling underneath it. */
@@ -994,10 +1231,20 @@ textarea {
 
 /* Up to six action buttons can share the row on a phone; drop the text label
    (and its "+N", which would miscount without it) so the active pill doesn't
-   run into the character count. The teal pill alone still signals "active". */
+   run into the character count. The teal pill alone still signals "active".
+   Tighter spacing keeps the grouped row as narrow as the old flat one. */
 @media (max-width: 400px) {
   .nuance-button-label,
   .nuance-button-more {
     display: none;
+  }
+
+  .input-actions,
+  .input-action-group {
+    gap: 4px;
+  }
+
+  .input-action-group {
+    padding-left: 5px;
   }
 }

@@ -7,6 +7,7 @@ import type {
   NuanceEmotion,
   NuanceMood,
   NuanceStance,
+  NuanceStyle,
   PerformanceMode,
   TranslationNuance,
 } from './types'
@@ -79,7 +80,16 @@ export const nuanceEmotions: { id: NuanceEmotion; emoji: string }[] = [
   { id: 'hesitant', emoji: '🤔' },
 ]
 export const nuanceDecorations: NuanceDecoration[] = ['none', 'emoji', 'kaomoji', 'both']
-export const defaultNuance: TranslationNuance = { intimacy: 'neutral', stance: 'equal', moods: [], emotion: null, decoration: 'none', paused: false }
+export const nuanceStyles: NuanceStyle[] = ['auto', 'spoken', 'written']
+export const defaultNuance: TranslationNuance = {
+  intimacy: 'neutral',
+  stance: 'equal',
+  moods: [],
+  emotion: null,
+  decoration: 'none',
+  style: 'auto',
+  paused: false,
+}
 
 // New app-local defaults (post shared-llm-config migration / fresh installs).
 export const defaultLocalSettings: LocalProviderSettings = {
