@@ -5,10 +5,6 @@ export function createId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-export function normalizeBaseUrl(baseUrl: string): string {
-  return baseUrl.trim().replace(/\/+$/, '')
-}
-
 /**
  * Joins consecutive transcription segments as flowing text (no newline).
  * CJK boundaries concatenate directly; a space keeps Latin words apart.

@@ -10,7 +10,7 @@ import {
   simulSegmentMaxWaitMs,
   simulSegmentMinChars,
 } from '../../constants'
-import { normalizeBaseUrl } from '../../lib/format'
+import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import { localizeNetworkError } from '../../lib/network'
 import {
   planTranslationFanOut,

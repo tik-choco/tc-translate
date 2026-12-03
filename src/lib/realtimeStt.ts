@@ -1,4 +1,5 @@
-import { normalizeBaseUrl } from './format'
+import { bytesToBase64 } from '@tik-choco/mistai'
+import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import type { VoiceConnection } from './voice'
 
 // OpenAI Realtime API-compatible streaming transcription
@@ -24,15 +25,7 @@ function pcm16Base64(samples: Float32Array): string {
     const sample = Math.max(-1, Math.min(1, samples[index]))
     pcm[index] = sample < 0 ? sample * 0x8000 : sample * 0x7fff
   }
-  const bytes = new Uint8Array(pcm.buffer)
-  let binary = ''
-  // btoa needs a binary string; build it in chunks to keep the argument list
-  // to String.fromCharCode below the engine's call-stack limit.
-  const chunkSize = 0x8000
-  for (let index = 0; index < bytes.length; index += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize))
-  }
-  return btoa(binary)
+  return bytesToBase64(new Uint8Array(pcm.buffer))
 }
 
 export function startRealtimeStt(params: {

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { defaultResolvedProvider } from '../constants'
-import { appendTranscript, createId, normalizeBaseUrl } from '../lib/format'
+import { appendTranscript, createId } from '../lib/format'
 import { speechCodeForLanguage } from '../lib/language'
 import { ensureProvider } from '../lib/providerSetup'
 import { refreshProviderModels } from '@tik-choco/mistai'
-import { roomIdFromBaseUrl } from '@tik-choco/mistai/llm-config'
+import { normalizeBaseUrl, roomIdFromBaseUrl } from '@tik-choco/mistai/llm-config'
 import {
   loadMode,
   loadNativeLanguage,

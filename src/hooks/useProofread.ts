@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks'
-import { normalizeBaseUrl, writeClipboard } from '../lib/format'
+import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
+import { writeClipboard } from '../lib/format'
 import { localizeNetworkError } from '../lib/network'
 import { proofreadText } from '../lib/proofread'
 import type { ProofreadResult, ProviderSettings, Status } from '../types'

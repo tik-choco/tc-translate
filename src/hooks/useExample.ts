@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks'
-import { normalizeBaseUrl } from '../lib/format'
+import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import { generateExamples } from '../lib/example'
 import { localizeNetworkError } from '../lib/network'
 import type { ExampleResult, ProviderSettings, Status } from '../types'

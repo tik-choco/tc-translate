@@ -1,8 +1,7 @@
 import { MistaiError, streamChatCompletion, type OpenAIConfig } from '@tik-choco/mistai'
 import { withAbort } from './abort'
-import { normalizeBaseUrl } from './format'
 import { requestNetworkChat } from './network'
-import { roomIdFromBaseUrl, isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
+import { normalizeBaseUrl, roomIdFromBaseUrl, isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
 import type { ChatMessage } from '@tik-choco/mistai'
 import type { ProviderSettings } from '../types'
 
