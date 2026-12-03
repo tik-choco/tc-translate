@@ -38,13 +38,29 @@ not support `/models`, fallback model choices are shown.
 
 Settings are saved in browser localStorage.
 
+## Where translation requests go
+
+With a direct API connection, the browser sends the text to the configured API
+provider. In an LLM Network room, the request goes peer-to-peer to another
+participant who provides the model. That participant can forward it to an AI
+provider of their choice, including one abroad. TikChoco does not operate
+translation rooms, manage providers, or receive, relay, or store translation
+inputs. Avoid sending confidential or personal information, or use a room you
+trust or your own API. For room requests, Stop ends the wait on your device
+and the provider may keep processing the request.
+
+For room connections, the app retrieves a public Nostr relay list from a fixed
+TikChoco endpoint. The public relays carry peer discovery and signaling, and
+WebRTC can use public STUN servers to establish connectivity. Translation
+requests travel over the peer connection to the room participant.
+
 ## Interoperability with TC Storage
 
 When deployed alongside the other tik-choco apps on the same origin, each
 finished translation is published on the shared cross-app bus
 (`translations-inbox` topic, `src/lib/sharedBus.ts` +
 `src/lib/shareToStorage.ts`). TC Storage picks these up and shows them as
-Markdown files in a "TC Translate" folder — no server, no manual export. See
+Markdown files in a "TC Translate" folder automatically. See
 `protocol/docs/data-contracts/docs/SHARED_BUS.md` for the contract.
 
 ## Third-party data

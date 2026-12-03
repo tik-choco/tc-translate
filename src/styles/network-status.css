@@ -72,3 +72,34 @@
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
+
+.translation-destination-notice,
+.translation-room-stop {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.translation-destination-notice {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.workspace > .translation-destination-notice {
+  margin: 8px 12px 0;
+}
+
+.translation-destination-notice p {
+  margin: 0;
+}
+
+.translation-destination-notice p + p {
+  margin-top: 4px;
+}
+
+.translation-room-stop {
+  margin: 8px 0 0;
+  text-align: end;
+}

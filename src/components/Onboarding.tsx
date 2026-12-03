@@ -4,6 +4,7 @@
 // `onClose`); Settings can re-open it any time.
 // Ported from tc-books' src/components/Onboarding.tsx.
 
+import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { useEffect, useState } from 'preact/hooks'
 import {
   ArrowLeft,
@@ -192,6 +193,10 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
               <span class="ob-label">{t('ob-model')}</span>
               <ModelField value={llm.model} baseUrl={llm.baseUrl} apiKey={llm.apiKey} onChange={(model) => update({ model })} />
             </div>
+            <TranslationDestinationNotice
+              room={isNetworkProviderBaseUrl(llm.baseUrl)}
+              api={Boolean(llm.baseUrl.trim()) && !isNetworkProviderBaseUrl(llm.baseUrl)}
+            />
             <div class="ob-test-row">
               <button class="ob-btn" type="button" onClick={() => void runTest()} disabled={test.phase === 'busy' || !filled}>
                 {test.phase === 'busy' ? <span class="ob-spinner" /> : <Plug size={15} />}

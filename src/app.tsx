@@ -12,6 +12,7 @@ import { SettingsModal } from './components/SettingsModal'
 import { AgentApprovalDialog } from './components/AgentToolsSettings'
 import { useAgentTools } from './hooks/useAgentTools'
 import { TabBar, type TabDefinition } from './components/TabBar'
+import { TranslationDestinationNotice } from './components/TranslationDestinationNotice'
 import { TranslatorPanel } from './components/TranslatorPanel'
 import { useTheme } from './hooks/useTheme'
 import { useTranslator } from './hooks/useTranslator'
@@ -46,6 +47,11 @@ export function App() {
   const agent = useAgentTools(t.settings, t.providerNeedsSetup)
   const { theme, toggleTheme } = useTheme()
   const [activeTab, setActiveTabState] = useState(() => tabIdFromHash())
+  const destinations = t.settings.visionTarget && activeTab === 'translate'
+    ? [t.settings.baseUrl, t.settings.visionTarget.baseUrl]
+    : [t.settings.baseUrl]
+  const hasRoomDestination = destinations.some(isNetworkProviderBaseUrl)
+  const hasApiDestination = destinations.some(url => url && !isNetworkProviderBaseUrl(url))
   const [messagesVersion, setMessagesVersion] = useState(0)
   const uiTranslationInFlight = useRef('')
   const transcribePanelProps = useMemo(
@@ -202,6 +208,8 @@ export function App() {
         </div>
       </header>
 
+      <TranslationDestinationNotice room={hasRoomDestination} api={hasApiDestination} />
+
       {activeTab === 'translate' && isNetworkProviderBaseUrl(t.settings.baseUrl) ? (
         <div class="network-status-bar">
           <NetworkConsumerIndicator status={t.networkConsumerStatus} />
@@ -260,6 +268,7 @@ export function App() {
           canPasteAndTranslate={t.canPasteAndTranslate}
           onPasteAndTranslate={() => void t.runPasteAndTranslate()}
           onCancelTranslate={t.cancelTranslate}
+          translatingViaRoom={t.translatingViaRoom}
           onProofread={t.runProofread}
           onExplain={t.runExplain}
           onExample={t.runExample}

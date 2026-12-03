@@ -49,6 +49,7 @@ type TranslatorPanelProps = {
   onTranslate: () => void
   canPasteAndTranslate: boolean
   onPasteAndTranslate: () => void
+  translatingViaRoom: boolean
   onCancelTranslate: () => void
   onProofread: () => void
   onExplain: () => void
@@ -130,6 +131,7 @@ export function TranslatorPanel({
   canPasteAndTranslate,
   onPasteAndTranslate,
   onCancelTranslate,
+  translatingViaRoom,
   onProofread,
   onExplain,
   onExample,
@@ -563,6 +565,7 @@ export function TranslatorPanel({
               <button
                 type="button"
                 class={`primary-button translate-button ${status === 'loading' ? 'loading' : ''}`}
+                aria-describedby={status === 'loading' && translatingViaRoom ? 'translation-room-stop' : undefined}
                 onClick={status === 'loading' ? onCancelTranslate : onTranslate}
                 disabled={status !== 'loading' && !canTranslate}
                 title={
@@ -579,6 +582,9 @@ export function TranslatorPanel({
               <span class="shortcut-hint">Ctrl + Enter</span>
             </div>
           </div>
+          {status === 'loading' && translatingViaRoom && (
+            <p id="translation-room-stop" class="translation-room-stop">{t('destination-room-stop')}</p>
+          )}
         </div>
 
         <section class="text-pane output-pane" aria-live="polite">

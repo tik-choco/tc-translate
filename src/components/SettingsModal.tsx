@@ -4,6 +4,7 @@ import { getUiLanguage, t } from '../i18n'
 import { languageOptionLabel } from '../lib/language'
 import type { SttSettings } from '../types'
 import { useMicrophones } from '../hooks/useMicrophones'
+import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { MistBuildBanner } from './MistBuildBanner'
 import { AgentToolsSettings } from './AgentToolsSettings'
 import type { Provider, ProviderStatus } from '@tik-choco/mistlib-mcp'
@@ -30,11 +31,17 @@ export function SettingsModal(props: SettingsModalProps) {
       onChange: micDeviceId => props.onUpdateSttSettings({ ...props.sttSettings, micDeviceId }),
       devices: mic.microphones, labelsHidden: mic.labelsHidden, onUnlockLabels: mic.unlockLabels,
     } : undefined}
-    headerSection={<div class="ui-language-row"><span>{t('ob-native-language')}</span>
-      <select value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
-        {languageOptions.map(language => <option value={language}>{languageOptionLabel(language)}</option>)}
-      </select>
-    </div>}
+    headerSection={(
+      <>
+        <div class="ui-language-row">
+          <span>{t('ob-native-language')}</span>
+          <select value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
+            {languageOptions.map(language => <option value={language}>{languageOptionLabel(language)}</option>)}
+          </select>
+        </div>
+        <TranslationDestinationNotice room api />
+      </>
+    )}
     extraSections={tab => tab === 'connection' ? <>
       <button type="button" class="link-button" onClick={props.onOpenOnboarding}>{t('ob-reopen')}</button>
       <MistBuildBanner />

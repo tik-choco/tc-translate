@@ -1,4 +1,5 @@
-import { useCallback, useRef } from 'preact/hooks'
+import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
+import { useCallback, useRef, useState } from 'preact/hooks'
 import { initialTranslationTones } from '../constants'
 import { isAbortError } from '../lib/abort'
 import { checkBackTranslation, translateText } from '../lib/api'
@@ -72,6 +73,7 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
     autoBackCheck,
   } = params
 
+  const [translatingViaRoom, setTranslatingViaRoom] = useState(false)
   const translateAbortRef = useRef<AbortController | null>(null)
   // Bumped to drop a back-translation check whose result arrives after the
   // input was cleared (or a newer check started).
@@ -89,6 +91,7 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
     const controller = new AbortController()
     translateAbortRef.current = controller
 
+    setTranslatingViaRoom(isNetworkProviderBaseUrl(settings.baseUrl))
     setStatus('loading')
     setBackTranslation(null)
     setBackTranslationStatus('idle')
@@ -212,6 +215,7 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
   }
 
   return {
+    translatingViaRoom,
     handleTranslate: useStableCallback(handleTranslate),
     handleCheckBackTranslation: useStableCallback(handleCheckBackTranslation),
     copyTranslation: useStableCallback(copyTranslation),

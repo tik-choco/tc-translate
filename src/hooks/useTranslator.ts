@@ -407,7 +407,7 @@ export function useTranslator() {
     void refreshProviderModels(providerId, { force: true })
   }
 
-  const { handleTranslate, handleCheckBackTranslation, copyTranslation, cancelTranslate } = useTranslationActions({
+  const { handleTranslate, handleCheckBackTranslation, copyTranslation, cancelTranslate, translatingViaRoom } = useTranslationActions({
     settings,
     sourceText,
     targetLanguage,
@@ -573,6 +573,7 @@ export function useTranslator() {
     runPasteAndTranslate,
     canPasteAndTranslate: hasProviderConfigured,
     cancelTranslate,
+    translatingViaRoom,
     runProofread,
     runExplain,
     runExample,

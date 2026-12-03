@@ -4,6 +4,10 @@ import { defineMessages } from './types'
 // with `voice-` / `network-` to avoid collisions with other bundles.
 export const settingsMessages = defineMessages({
   en: {
+    'destination-room': 'LLM Network room: Your text goes to another participant who provides the model in the room. They may forward it to an AI provider of their choice, which may be outside your country.',
+    'destination-room-guidance': 'TikChoco does not relay or store your input or manage room providers. Avoid sending confidential or personal information, or use a room you trust or your own API.',
+    'destination-room-stop': 'Stop only stops waiting for the result on this device. The provider may continue processing the request.',
+    'destination-api': 'Direct API: Your text goes to the API provider you configured.',
     'voice-tts-heading': 'TTS (text-to-speech)',
     'voice-tts-tip': "Model used to read text aloud. When not set, the browser's speech synthesis is used.",
     'voice-stt-heading': 'STT (speech-to-text)',
@@ -27,6 +31,10 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': 'This provider has no STT endpoint configured.',
   },
   ja: {
+    'destination-room': 'LLM Network のルーム経由では、入力した文章がルームでモデルを提供するほかの利用者に届きます。その提供者が選んだ AI 事業者（国外の場合もあります）に転送されることがあります。',
+    'destination-room-guidance': 'TikChoco は入力を中継・保存せず、ルームの提供者を管理していません。機密情報や個人情報の送信は避けるか、信頼できるルームや自分の API を使ってください。',
+    'destination-room-stop': '停止すると、この端末で結果を待つのをやめます。提供者側では処理が続くことがあります。',
+    'destination-api': '直接 API を使う場合、文章は設定した API 事業者に送られます。',
     'voice-tts-heading': 'TTS（音声合成）',
     'voice-tts-tip': '読み上げに使うモデルです。未設定のときはブラウザの音声合成を使います。',
     'voice-stt-heading': 'STT（音声認識）',
@@ -50,6 +58,10 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': 'この provider は STT エンドポイントが未設定です。',
   },
   'zh-CN': {
+    'destination-room': '通过 LLM Network 房间发送时，输入的文字会发给在房间内提供模型的其他用户。对方可能将文字转发给自己选择的 AI 服务商，该服务商可能位于境外。',
+    'destination-room-guidance': 'TikChoco 不转发或保存你的输入，也不管理房间内的提供者。请避免发送机密信息或个人信息，或使用你信任的房间或自己的 API。',
+    'destination-room-stop': '点击停止只会让此设备停止等待结果。提供者可能会继续处理请求。',
+    'destination-api': '直接调用 API 时，文字会发给你配置的 API 服务商。',
     'voice-tts-heading': 'TTS（文字转语音）',
     'voice-tts-tip': '用于朗读的模型。未设置时使用浏览器的语音合成。',
     'voice-stt-heading': 'STT（语音转文字）',
@@ -71,6 +83,10 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': '此 provider 未配置 STT 端点。',
   },
   'zh-TW': {
+    'destination-room': '透過 LLM Network 房間傳送時，輸入的文字會送給在房間內提供模型的其他使用者。對方可能將文字轉送給自己選擇的 AI 服務商，該服務商可能位於境外。',
+    'destination-room-guidance': 'TikChoco 不轉送或儲存你的輸入，也不管理房間內的提供者。請避免傳送機密資訊或個人資料，或使用你信任的房間或自己的 API。',
+    'destination-room-stop': '按下停止只會讓這部裝置停止等待結果。提供者可能會繼續處理請求。',
+    'destination-api': '直接呼叫 API 時，文字會傳送給你設定的 API 服務商。',
     'voice-tts-heading': 'TTS（文字轉語音）',
     'voice-tts-tip': '用於朗讀的模型。未設定時使用瀏覽器的語音合成。',
     'voice-stt-heading': 'STT（語音轉文字）',
