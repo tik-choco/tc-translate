@@ -21,7 +21,7 @@ import {
   SpellCheck,
   X,
 } from 'lucide-preact'
-import { formatMistaiError, MESSAGES_EN, MESSAGES_JA } from '@tik-choco/mistai'
+import { formatMistaiError, MESSAGES_EN, MESSAGES_JA, MistaiError } from '@tik-choco/mistai'
 import { languageOptions } from '../constants'
 import { getUiLanguage, t } from '../i18n'
 import { fetchModelIds } from '../lib/api'
@@ -34,7 +34,8 @@ import '../styles/onboarding.css'
 const STEP_COUNT = 3
 
 type LlmDraft = { baseUrl: string; apiKey: string; model: string }
-type TestState = { phase: 'idle' } | { phase: 'busy' } | { phase: 'ok' } | { phase: 'error'; message: string }
+type TestHint = 'ob-test-check-key' | 'ob-test-check-model' | 'ob-test-check-url'
+type TestState = { phase: 'idle' } | { phase: 'busy' } | { phase: 'ok' } | { phase: 'error'; message: string; hint: TestHint }
 
 type OnboardingProps = {
   nativeLanguage: string
@@ -42,6 +43,20 @@ type OnboardingProps = {
   settings: ProviderSettings
   onApplyConnection: (draft: LlmDraft) => void
   onClose: () => void
+}
+
+function connectionTestHint(error: unknown): TestHint {
+  if (error instanceof MistaiError) {
+    if (error.code === 'MODEL_NOT_SHARED') return 'ob-test-check-model'
+    if (error.code === 'UPSTREAM_HTTP_ERROR') {
+      // The library preserves the status and includes the provider's error body in the message.
+      if (/model_not_found|\bmodel\b[^\n]*\b(?:not found|does not exist)\b/i.test(error.message)) {
+        return 'ob-test-check-model'
+      }
+      if (error.details?.status === 401 || error.details?.status === 403) return 'ob-test-check-key'
+    }
+  }
+  return 'ob-test-check-url'
 }
 
 function inputValue(event: Event): string {
@@ -118,7 +133,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
       setTest({ phase: 'ok' })
     } catch (error) {
       const messages = getUiLanguage() === 'ja' ? MESSAGES_JA : MESSAGES_EN
-      setTest({ phase: 'error', message: formatMistaiError(error, messages, t('ob-test-failed')) })
+      setTest({ phase: 'error', message: formatMistaiError(error, messages, ''), hint: connectionTestHint(error) })
     }
   }
 
@@ -214,7 +229,9 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
             </div>
             {test.phase === 'error' ? (
               <p class="ob-error" role="alert">
-                {t('ob-test-failed')}: {test.message}
+                {t('ob-test-failed')}{test.message ? ` · ${test.message}` : ''}
+                <br />
+                {t(test.hint)} {t('ob-test-retry-hint')}
               </p>
             ) : null}
             <p class="ob-text-subtle">{t('ob-llm-note')}</p>
