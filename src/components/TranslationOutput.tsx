@@ -1,7 +1,7 @@
 import { ArrowLeftRight, Check, HeartHandshake, Clipboard, Download, LoaderCircle, RefreshCw, ScrollText, Square, Volume2 } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
-import { speechCodeForLanguage, toneDisplayName } from '../lib/language'
+import { languageDisplayName, speechCodeForLanguage, toneDisplayName } from '../lib/language'
 import { nuanceSummary } from './NuancePicker'
 import { ProviderSetupGuide } from './ProviderSetupGuide'
 import type {
@@ -215,7 +215,10 @@ export const TranslationOutput = memo(function TranslationOutput({
       {backTranslation ? <BackTranslationPanel backTranslation={backTranslation} /> : null}
       {status !== 'loading' && !hasTranslations ? (
         providerNeedsSetup ? (
-          <ProviderSetupGuide onOpenSettings={onOpenSettings} />
+          <>
+            <ProviderSetupGuide onOpenSettings={onOpenSettings} />
+            <TranslationSample />
+          </>
         ) : (
           <div class="empty-state">
             <ScrollText size={22} />
@@ -226,6 +229,31 @@ export const TranslationOutput = memo(function TranslationOutput({
     </>
   )
 })
+
+const sampleVariants = [
+  { tone: 'Casual', text: 'Can you send me the file by tomorrow?' },
+  { tone: 'Business', text: 'I would appreciate it if you could send me the file by tomorrow.' },
+]
+
+function TranslationSample() {
+  return (
+    <details class="translation-sample">
+      <summary>{t('translator-sample-label')}</summary>
+      <div class="selected-history">
+        <span>{t('translator-sample-source')} · {languageDisplayName('Japanese')}</span>
+        <strong lang="ja">明日までにファイルを送ってもらえますか？</strong>
+      </div>
+      <div class="bubble-list">
+        {sampleVariants.map(({ tone, text }) => (
+          <article class="tone-window" key={tone}>
+            <header><span>{languageDisplayName('English')} · {toneDisplayName(tone)}</span></header>
+            <div class="tone-body"><pre lang="en">{text}</pre></div>
+          </article>
+        ))}
+      </div>
+    </details>
+  )
+}
 
 function BackTranslationPanel({ backTranslation }: { backTranslation: BackTranslationCheck }) {
   return (

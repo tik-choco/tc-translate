@@ -248,6 +248,7 @@ export function App() {
         class={`translation-shell ${t.showHistory ? '' : 'history-hidden'} ${activeTab === 'translate' ? '' : 'tab-hidden'}`}
       >
         <TranslatorPanel
+          messagesVersion={messagesVersion}
           inputRef={t.inputRef}
           fileInputRef={t.fileInputRef}
           sourceText={t.sourceText}

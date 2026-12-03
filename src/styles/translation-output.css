@@ -285,6 +285,17 @@
   margin-top: 4px;
 }
 
+.translation-sample > summary {
+  padding: 8px 0;
+  color: var(--primary);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.translation-sample > .selected-history {
+  margin: 4px 0 10px;
+}
+
 /* Still streaming: a blinking caret after the text read so far. */
 .tone-window.streaming header svg {
   margin-left: auto;

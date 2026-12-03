@@ -30,6 +30,7 @@ import type {
 } from '../types'
 
 type TranslatorPanelProps = {
+  messagesVersion: number
   inputRef: Ref<HTMLTextAreaElement>
   fileInputRef: Ref<HTMLInputElement>
   sourceText: string
@@ -111,6 +112,7 @@ function paneRects(translator: HTMLElement): DOMRect[] {
 }
 
 export function TranslatorPanel({
+  messagesVersion,
   inputRef,
   fileInputRef,
   sourceText,
@@ -637,6 +639,7 @@ export function TranslatorPanel({
             />
           ) : (
             <TranslationOutput
+              key={messagesVersion}
               status={status}
               selectedHistory={selectedHistory}
               result={result}
