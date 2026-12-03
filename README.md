@@ -1,3 +1,5 @@
+[English](README.md) · [日本語](README.ja.md) · [中文](README.zh.md)
+
 # TC Translate
 
 Preact + Vite + TypeScript translation app using an OpenAI-compatible Chat
