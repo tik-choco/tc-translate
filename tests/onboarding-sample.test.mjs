@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { h, render } from 'preact'
+import { act } from 'preact/test-utils'
 
 class Element {
   childNodes = []
   attributes = {}
+  listeners = {}
+  onclick = null
 
   constructor(tagName) {
     this.tagName = tagName
@@ -18,8 +21,17 @@ class Element {
     delete this.attributes[name]
   }
 
-  addEventListener() {}
-  removeEventListener() {}
+  addEventListener(name, listener) {
+    this.listeners[name] = listener
+  }
+
+  removeEventListener(name) {
+    delete this.listeners[name]
+  }
+
+  click() {
+    this.listeners.click.call(this, { type: 'click' })
+  }
 
   insertBefore(child, reference) {
     const index = reference ? this.childNodes.indexOf(reference) : this.childNodes.length
@@ -58,7 +70,7 @@ test('the welcome step offers the offline sample translation next to the languag
   globalThis.document = {
     createElementNS: (_namespace, tagName) => new Element(tagName),
     createElement: (tagName) => new Element(tagName),
-    createTextNode: (textContent) => ({ textContent }),
+    createTextNode: (data) => ({ data, get textContent() { return this.data } }),
   }
   const container = new Element('div')
   render(h(Onboarding, {
@@ -76,6 +88,14 @@ test('the welcome step offers the offline sample translation next to the languag
   assert.ok(sample, 'the welcome step includes the sample translation')
   assert.equal(sample.attributes.class, 'translation-sample')
   assert.equal(findAll(sample, (node) => node.tagName === 'summary')[0].textContent, '翻訳サンプルを見る')
+  const toneButtons = findAll(sample, (node) => node.tagName === 'button')
+  assert.deepEqual(toneButtons.map((button) => button.textContent), ['カジュアル', 'ビジネス'])
+  assert.deepEqual(toneButtons.map((button) => button.attributes['aria-pressed']), [true, false])
+  assert.match(sample.textContent, /Can you send me the file by tomorrow\?/)
+  act(() => toneButtons[1].click())
+  assert.deepEqual(toneButtons.map((button) => button.attributes['aria-pressed']), [false, true])
+  assert.match(sample.textContent, /明日までにファイルを送ってもらえますか？/)
   assert.match(sample.textContent, /I would appreciate it if you could send me the file by tomorrow\./)
+  assert.doesNotMatch(sample.textContent, /Can you send me the file by tomorrow\?/)
   assert.equal(body.childNodes.indexOf(sample), body.childNodes.length - 1)
 })

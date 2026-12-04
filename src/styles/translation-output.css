@@ -309,6 +309,13 @@
   margin: 4px 0 10px;
 }
 
+.sample-tone-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
 /* Still streaming: a blinking caret after the text read so far. */
 .tone-window.streaming header svg {
   margin-left: auto;
