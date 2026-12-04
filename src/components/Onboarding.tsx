@@ -49,7 +49,10 @@ type OnboardingProps = {
   returnFocus: { current: HTMLButtonElement | null }
 }
 
-function connectionTestHint(error: unknown): TestHint {
+// 500, 502 and 504 usually clear on their own. This check runs last, so a model or key message on those statuses keeps its own hint.
+const TRANSIENT_UPSTREAM_STATUSES = new Set<unknown>([500, 502, 504])
+
+export function connectionTestHint(error: unknown): TestHint {
   if (error instanceof MistaiError) {
     if (error.code === 'MODEL_NOT_SHARED') return 'ob-test-check-model'
     if (error.code === 'UPSTREAM_HTTP_ERROR') {
@@ -60,6 +63,7 @@ function connectionTestHint(error: unknown): TestHint {
         return 'ob-test-check-model'
       }
       if (error.details?.status === 401 || error.details?.status === 403) return 'ob-test-check-key'
+      if (TRANSIENT_UPSTREAM_STATUSES.has(error.details?.status)) return 'ob-test-provider-unavailable'
     }
   }
   return 'ob-test-check-url'
