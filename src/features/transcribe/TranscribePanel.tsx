@@ -19,7 +19,7 @@ type TranscribePanelProps = {
   settings: ProviderSettings
   sttSettings: SttSettings
   llmConfig: SharedLlmConfigV1
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
 }
 
 function loadTranscribeLang(): string {

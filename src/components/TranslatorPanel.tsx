@@ -105,7 +105,7 @@ type TranslatorPanelProps = {
   pdfPageProgress: PdfPageProgress | null
   onPdfFile: (file: File) => void
   providerNeedsSetup: boolean
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
 }
 
 function paneRects(translator: HTMLElement): DOMRect[] {

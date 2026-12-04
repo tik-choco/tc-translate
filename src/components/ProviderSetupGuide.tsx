@@ -1,8 +1,8 @@
-import { Settings, Sparkles } from 'lucide-preact'
+import { Sparkles } from 'lucide-preact'
 import { t } from '../i18n'
 
 type ProviderSetupGuideProps = {
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
 }
 
 // Shown in place of the translate/proofread output whenever no translation
@@ -18,13 +18,19 @@ export function ProviderSetupGuide({ onOpenSettings }: ProviderSetupGuideProps) 
       <strong>{t('setup-guide-title')}</strong>
       <p>{t('setup-guide-body')}</p>
       <ul class="setup-guide-options">
-        <li>{t('setup-guide-option-api')}</li>
-        <li>{t('setup-guide-option-room')}</li>
+        <li>
+          {t('setup-guide-option-api')}
+          <button type="button" class="primary-button" onClick={() => onOpenSettings('http')}>
+            {t('setup-guide-api-button')}
+          </button>
+        </li>
+        <li>
+          {t('setup-guide-option-room')}
+          <button type="button" class="primary-button" onClick={() => onOpenSettings('room')}>
+            {t('setup-guide-room-button')}
+          </button>
+        </li>
       </ul>
-      <button type="button" class="primary-button" onClick={onOpenSettings}>
-        <Settings size={16} />
-        {t('setup-guide-button')}
-      </button>
     </div>
   )
 }

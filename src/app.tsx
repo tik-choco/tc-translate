@@ -196,7 +196,7 @@ export function App() {
           <button
             type="button"
             class="icon-button"
-            onClick={t.openSettings}
+            onClick={() => t.openSettings()}
             title={msg('settings')}
             aria-label={msg('settings')}
           >
@@ -336,6 +336,7 @@ export function App() {
 
       {t.showSettings ? (
         <SettingsModal
+          connection={t.settingsConnection}
           nativeLanguage={t.nativeLanguage}
           onUpdateNativeLanguage={t.updateNativeLanguage}
           localSettings={t.localSettings}

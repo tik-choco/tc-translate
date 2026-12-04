@@ -12,7 +12,7 @@ import { useReplyTranslate } from './useReplyTranslate'
 type ReplyPanelProps = {
   settings: ProviderSettings
   nativeLanguage: string
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
   providerNeedsSetup: boolean
   onAddHistoryItem: (item: TranslationHistoryItem) => void
   nuance: TranslationNuance

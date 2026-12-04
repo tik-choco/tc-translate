@@ -19,7 +19,7 @@ type ProofreadOutputProps = {
   speechDownloadingId: string | null
   onDownloadSpeech: (text: string, id: string) => void
   providerNeedsSetup: boolean
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
 }
 
 const proofreadSpeechId = 'proofread-corrected'

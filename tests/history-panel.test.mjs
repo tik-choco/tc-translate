@@ -35,7 +35,7 @@ test('empty history explains local storage and how to translate first', async (t
     createTextNode: (textContent) => ({ textContent }),
   }
   for (const [providerNeedsSetup, instruction] of [
-    [true, 'Select “Open Settings” to set up a translation engine first.'],
+    [true, 'Choose a setup option to connect a translation engine first.'],
     [false, 'Enter text and select “Translate” to get started.'],
   ]) {
     const container = new Element('div')

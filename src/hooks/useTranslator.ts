@@ -58,7 +58,8 @@ export function useTranslator() {
   const { ttsSettings, sttSettings } = voiceSettingsHook
   const historyPanel = useHistoryPanel()
   const { history, updateHistory, addHistoryItem, patchHistoryItem } = historyPanel
-  const [showSettings, setShowSettings] = useState(false)
+  const [settingsEntry, setSettingsEntry] = useState<false | true | 'http' | 'room'>(false)
+  const showSettings = settingsEntry !== false
   useRoomProviders({ config: llmConfigState.config, roomProvide: settings.roomProvide,
     consumers: rooms, taskRefs: Object.values(settings.tasks).map(task => task.ref),
     settingsOpen: showSettings, reasoningEffort: settings.reasoningEffort })
@@ -365,7 +366,7 @@ export function useTranslator() {
     if (!showSettings && !showLanguageMenu) return
 
     function handleKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') setShowSettings(false)
+      if (event.key === 'Escape') setSettingsEntry(false)
       if (event.key === 'Escape') setShowLanguageMenu(false)
     }
 
@@ -496,16 +497,16 @@ export function useTranslator() {
   const stableSpeak = useStableCallback(speech.speak)
   const stableDownloadSpeech = useStableCallback(speech.downloadAudio)
   const stableCopyProofread = useStableCallback(proofread.copyProofread)
-  const openSettings = useCallback(() => setShowSettings(true), [])
+  const openSettings = useCallback((connection?: 'http' | 'room') => setSettingsEntry(connection ?? true), [])
   const openOnboarding = useCallback(() => {
-    setShowSettings(false)
+    setSettingsEntry(false)
     setShowOnboarding(true)
   }, [])
   const closeOnboarding = useCallback(() => {
     saveOnboardingSeen()
     setShowOnboarding(false)
   }, [])
-  const closeSettings = useCallback(() => setShowSettings(false), [])
+  const closeSettings = useCallback(() => setSettingsEntry(false), [])
 
   return {
     llmConfigState,
@@ -518,7 +519,7 @@ export function useTranslator() {
     llmProviders: llmConfigState.config.providers,
     llmConfig: llmConfigState.config,
     showSettings,
-    setShowSettings,
+    settingsConnection: settingsEntry === true || settingsEntry === false ? undefined : settingsEntry,
     showLanguageMenu,
     setShowLanguageMenu,
     languageSelectRef,

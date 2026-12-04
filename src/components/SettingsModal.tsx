@@ -1,4 +1,5 @@
 import { LlmSettings, type LlmSettingsLocalAdapter } from '@tik-choco/mistai/preact'
+import { useEffect, useRef } from 'preact/hooks'
 import { languageOptions } from '../constants'
 import { getUiLanguage, t } from '../i18n'
 import { languageOptionLabel } from '../lib/language'
@@ -10,6 +11,7 @@ import { AgentToolsSettings } from './AgentToolsSettings'
 import type { Provider, ProviderStatus } from '@tik-choco/mistlib-mcp'
 
 type SettingsModalProps = {
+  connection?: 'http' | 'room'
   nativeLanguage: string; onUpdateNativeLanguage: (next: string) => void;
   localSettings: LlmSettingsLocalAdapter; onClose: () => void;
   sttSettings: SttSettings; onUpdateSttSettings: (next: SttSettings) => void;
@@ -19,6 +21,26 @@ type SettingsModalProps = {
 
 export function SettingsModal(props: SettingsModalProps) {
   const mic = useMicrophones()
+  const languageRow = useRef<HTMLDivElement>(null)
+  const { connection } = props
+
+  useEffect(() => {
+    if (!connection) return
+    const dialog = languageRow.current?.closest('[role="dialog"]')
+    dialog?.querySelector<HTMLButtonElement>('.connection-add-button')?.click()
+
+    // The shared connection form mounts in a portal after the trigger opens it.
+    let frame = requestAnimationFrame(() => {
+      const popup = document.querySelector('.connection-popup:not([inert])')
+      popup?.querySelector<HTMLButtonElement>(`[role="tab"][aria-controls$="-panel-${connection}"]`)?.click()
+      frame = requestAnimationFrame(() => {
+        popup?.querySelector<HTMLInputElement>(connection === 'http' ? '.connection-url' : '.connection-room-id')
+          ?.focus()
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [connection])
+
   return <LlmSettings
     title={t('settings')} locale={getUiLanguage()} onClose={props.onClose}
     tasks={[
@@ -33,7 +55,7 @@ export function SettingsModal(props: SettingsModalProps) {
     } : undefined}
     headerSection={(
       <>
-        <div class="ui-language-row">
+        <div class="ui-language-row" ref={languageRow}>
           <span>{t('ob-native-language')}</span>
           <select aria-label={t('ob-native-language')} value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
             {languageOptions.map(language => <option value={language}>{languageOptionLabel(language)}</option>)}

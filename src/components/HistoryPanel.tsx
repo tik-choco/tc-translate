@@ -141,7 +141,7 @@ export const HistoryPanel = memo(function HistoryPanel({ history, providerNeedsS
         <p class="history-empty">
           {t('history-empty-storage')}{' '}
           {providerNeedsSetup
-            ? t('history-empty-setup', { button: t('setup-guide-button') })
+            ? t('history-empty-setup')
             : t('history-empty-next-step', { button: t('translator-translate') })}
         </p>
       )}

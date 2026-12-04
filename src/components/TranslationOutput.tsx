@@ -34,7 +34,7 @@ type TranslationOutputProps = {
   speechDownloadingId: string | null
   onDownloadSpeech: (text: string, id: string) => void
   providerNeedsSetup: boolean
-  onOpenSettings: () => void
+  onOpenSettings: (connection: 'http' | 'room') => void
 }
 
 export const TranslationOutput = memo(function TranslationOutput({

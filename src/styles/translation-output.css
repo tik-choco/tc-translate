@@ -283,7 +283,7 @@
 
 .setup-guide-options {
   display: grid;
-  gap: 6px;
+  gap: 12px;
   max-width: 360px;
   margin: 0;
   padding: 0 0 0 18px;
@@ -294,7 +294,8 @@
 }
 
 .setup-guide .primary-button {
-  margin-top: 4px;
+  display: flex;
+  margin-top: 6px;
 }
 
 .translation-sample > summary {
