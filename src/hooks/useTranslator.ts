@@ -10,6 +10,7 @@ import {
   loadNativeLanguage,
   loadNuance,
   loadOnboardingSeen,
+  loadOnboardingStep,
   loadTargetLanguage,
   loadTranslateAutoBackCheck,
   loadTranslateAutoCopy,
@@ -17,6 +18,8 @@ import {
   saveNativeLanguage,
   saveNuance,
   saveOnboardingSeen,
+  saveOnboardingStep,
+  type OnboardingStep,
   saveTargetLanguage,
   saveTranslateAutoBackCheck,
   saveTranslateAutoCopy,
@@ -387,10 +390,8 @@ export function useTranslator() {
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [showLanguageMenu])
 
-  // First-run onboarding wizard (components/Onboarding.tsx): shown once on a
-  // fresh install and re-openable from Settings. Closing it by any path marks
-  // it seen.
-  const [showOnboarding, setShowOnboarding] = useState(() => !loadOnboardingSeen())
+  const [onboardingStep, setOnboardingStep] = useState<OnboardingStep | null>(() => loadOnboardingSeen() ? null : 0)
+  const [onboardingResumeStep, setOnboardingResumeStep] = useState(loadOnboardingStep)
 
   /**
    * Quick setup from the onboarding wizard: writes one connection into the
@@ -500,11 +501,18 @@ export function useTranslator() {
   const openSettings = useCallback((connection?: 'http' | 'room') => setSettingsEntry(connection ?? true), [])
   const openOnboarding = useCallback(() => {
     setSettingsEntry(false)
-    setShowOnboarding(true)
+    setOnboardingStep(0)
   }, [])
-  const closeOnboarding = useCallback(() => {
+  const resumeOnboarding = useCallback(() => {
+    setOnboardingStep(onboardingResumeStep)
+  }, [onboardingResumeStep])
+  const closeOnboarding = useCallback((step?: OnboardingStep | null) => {
+    if (step !== undefined) {
+      saveOnboardingStep(step)
+      setOnboardingResumeStep(step)
+    }
     saveOnboardingSeen()
-    setShowOnboarding(false)
+    setOnboardingStep(null)
   }, [])
   const closeSettings = useCallback(() => setSettingsEntry(false), [])
 
@@ -612,7 +620,8 @@ export function useTranslator() {
     networkConsumerStatus,
     networkConsumerUpdatedAt,
     providerNeedsSetup,
-    showOnboarding,
+    onboardingStep,
+    resumeOnboarding: onboardingResumeStep === null ? undefined : resumeOnboarding,
     openOnboarding,
     closeOnboarding,
     applyQuickConnection,

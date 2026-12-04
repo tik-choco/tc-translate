@@ -34,6 +34,7 @@ type TranslationOutputProps = {
   speechDownloadingId: string | null
   onDownloadSpeech: (text: string, id: string) => void
   providerNeedsSetup: boolean
+  onResumeSetup?: () => void
   onOpenSettings: (connection: 'http' | 'room') => void
 }
 
@@ -57,6 +58,7 @@ export const TranslationOutput = memo(function TranslationOutput({
   speechDownloadingId,
   onDownloadSpeech,
   providerNeedsSetup,
+  onResumeSetup,
   onOpenSettings,
 }: TranslationOutputProps) {
   const hasTranslations = Boolean(result?.translations.length)
@@ -217,7 +219,7 @@ export const TranslationOutput = memo(function TranslationOutput({
       {status !== 'loading' && !hasTranslations ? (
         providerNeedsSetup ? (
           <>
-            <ProviderSetupGuide onOpenSettings={onOpenSettings} />
+            <ProviderSetupGuide onOpenSettings={onOpenSettings} onResumeSetup={onResumeSetup} />
             <TranslationSample />
           </>
         ) : (

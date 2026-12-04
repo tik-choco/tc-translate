@@ -1,8 +1,7 @@
 // First-run wizard shown by app.tsx as a modal: welcome + native language ->
 // AI connection (optional) -> feature tour. The welcome step also offers the
 // offline sample translation so a result can be seen before any setup. Every
-// step is skippable and closing at any point counts as "seen" (the flag is
-// owned by the caller via `onClose`); Settings can re-open it any time.
+// step is skippable. Closing saves the current step so setup can be resumed.
 // Ported from tc-books' src/components/Onboarding.tsx.
 
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
@@ -30,6 +29,7 @@ import { fetchModelIds } from '../lib/api'
 import { languageOptionLabel } from '../lib/language'
 import { requestChatCompletion } from '../lib/llm'
 import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
+import type { OnboardingStep } from '../lib/storage'
 import type { ProviderSettings } from '../types'
 import '../styles/onboarding.css'
 
@@ -44,7 +44,8 @@ type OnboardingProps = {
   onNativeLanguageChange: (language: string) => void
   settings: ProviderSettings
   onApplyConnection: (draft: LlmDraft) => void
-  onClose: () => void
+  initialStep?: OnboardingStep
+  onClose: (step: OnboardingStep | null) => void
 }
 
 function connectionTestHint(error: unknown): TestHint {
@@ -107,8 +108,8 @@ function ModelField({ value, baseUrl, apiKey, onChange }: { value: string; baseU
   )
 }
 
-export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, onClose }: OnboardingProps) {
-  const [step, setStep] = useState(0)
+export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, initialStep = 0, onClose }: OnboardingProps) {
+  const [step, setStep] = useState<OnboardingStep>(initialStep)
   const [llm, setLlm] = useState<LlmDraft>(() => {
     const provider = settings.providers.find(p => p.id === settings.defaultModel?.providerId)
     return provider && provider.enabled !== false && settings.defaultModel && !isNetworkProviderBaseUrl(provider.baseUrl)
@@ -158,7 +159,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
   return (
     <div class="ob-overlay">
       <div class="ob-card" role="dialog" aria-modal="true" aria-label={t('ob-label')}>
-        <button class="ob-close" type="button" onClick={onClose} title={t('close-settings')} aria-label={t('close-settings')}>
+        <button class="ob-close" type="button" onClick={() => onClose(step)} title={t('close-settings')} aria-label={t('close-settings')}>
           <X size={18} />
         </button>
 
@@ -270,7 +271,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
           </div>
           <div class="ob-footer-actions">
             {step > 0 ? (
-              <button class="ob-btn" type="button" onClick={() => setStep(step - 1)}>
+              <button class="ob-btn" type="button" onClick={() => setStep(step === 2 ? 1 : 0)}>
                 <ArrowLeft size={15} />
                 {t('ob-back')}
               </button>
@@ -288,7 +289,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
               </button>
             ) : null}
             {step === 2 ? (
-              <button class="ob-btn ob-btn-accent" type="button" onClick={onClose}>
+              <button class="ob-btn ob-btn-accent" type="button" onClick={() => onClose(null)}>
                 <Check size={15} />
                 {t('ob-finish')}
               </button>

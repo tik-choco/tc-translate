@@ -105,6 +105,7 @@ type TranslatorPanelProps = {
   pdfPageProgress: PdfPageProgress | null
   onPdfFile: (file: File) => void
   providerNeedsSetup: boolean
+  onResumeSetup?: () => void
   onOpenSettings: (connection: 'http' | 'room') => void
 }
 
@@ -188,6 +189,7 @@ export function TranslatorPanel({
   pdfPageProgress,
   onPdfFile,
   providerNeedsSetup,
+  onResumeSetup,
   onOpenSettings,
 }: TranslatorPanelProps) {
   const placeholder = imageInput ? t('translator-placeholder-image') : t('translator-placeholder-default')
@@ -651,6 +653,7 @@ export function TranslatorPanel({
             />
           ) : (
             <TranslationOutput
+              onResumeSetup={onResumeSetup}
               key={messagesVersion}
               status={status}
               selectedHistory={selectedHistory}

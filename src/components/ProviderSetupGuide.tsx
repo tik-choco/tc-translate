@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-preact'
 import { t } from '../i18n'
 
 type ProviderSetupGuideProps = {
+  onResumeSetup?: () => void
   onOpenSettings: (connection: 'http' | 'room') => void
 }
 
@@ -9,7 +10,7 @@ type ProviderSetupGuideProps = {
 // engine is configured yet (neither an API base URL + model, nor an LLM
 // Network room). Points first-time users straight at Settings instead of
 // leaving them to guess why the buttons are disabled.
-export function ProviderSetupGuide({ onOpenSettings }: ProviderSetupGuideProps) {
+export function ProviderSetupGuide({ onOpenSettings, onResumeSetup }: ProviderSetupGuideProps) {
   return (
     <div class="setup-guide">
       <span class="setup-guide-icon" aria-hidden="true">
@@ -17,6 +18,11 @@ export function ProviderSetupGuide({ onOpenSettings }: ProviderSetupGuideProps) 
       </span>
       <strong>{t('setup-guide-title')}</strong>
       <p>{t('setup-guide-body')}</p>
+      {onResumeSetup && (
+        <button type="button" class="primary-button" onClick={onResumeSetup}>
+          {t('ob-resume')}
+        </button>
+      )}
       <ul class="setup-guide-options">
         <li>
           {t('setup-guide-option-api')}

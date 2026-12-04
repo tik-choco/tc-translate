@@ -258,6 +258,24 @@ export function saveReplyAutoBackCheck(enabled: boolean): void {
   }
 }
 
+export type OnboardingStep = 0 | 1 | 2
+const onboardingStepStorageKey = 'tc-translate-onboarding-step-v1'
+
+export function loadOnboardingStep(): OnboardingStep | null {
+  const value = localStorage.getItem(onboardingStepStorageKey)
+  if (value === '0' || value === '1' || value === '2') return Number(value) as OnboardingStep
+  return null
+}
+
+export function saveOnboardingStep(step: OnboardingStep | null): void {
+  try {
+    if (step === null) localStorage.removeItem(onboardingStepStorageKey)
+    else localStorage.setItem(onboardingStepStorageKey, String(step))
+  } catch (err) {
+    console.warn('tc-translate: failed to save onboarding step', err)
+  }
+}
+
 export function loadOnboardingSeen(): boolean {
   return localStorage.getItem(onboardingStorageKey) === '1'
 }

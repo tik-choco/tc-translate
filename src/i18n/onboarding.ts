@@ -6,6 +6,7 @@ export const onboardingMessages = defineMessages({
   en: {
     'ob-label': 'First-time setup',
     'ob-reopen': 'Show the setup guide',
+    'ob-resume': 'Resume setup',
     'ob-welcome': 'Welcome to TC Translate!',
     'ob-intro':
       'Translate text, images, PDFs and speech with an AI model, and get several tone variants at once. You can also proofread, get explanations and example sentences, and check translations by translating them back.',
@@ -53,6 +54,7 @@ export const onboardingMessages = defineMessages({
   ja: {
     'ob-label': 'はじめてのセットアップ',
     'ob-reopen': 'セットアップガイドを表示',
+    'ob-resume': 'セットアップを再開',
     'ob-welcome': 'TC Translate へようこそ！',
     'ob-intro':
       'AI でテキスト・画像・PDF・音声を翻訳し、トーン違いの訳をまとめて出せます。校正・解説・例文や、逆翻訳での意味チェックもできます。',
@@ -98,6 +100,7 @@ export const onboardingMessages = defineMessages({
   'zh-CN': {
     'ob-label': '初次设置',
     'ob-reopen': '显示设置向导',
+    'ob-resume': '继续设置',
     'ob-welcome': '欢迎使用 TC Translate！',
     'ob-intro':
       '借助 AI 翻译文本、图片、PDF 和语音，并一次生成多种语气的译文。还可以校对、讲解、生成例句，并通过回译检查意思是否准确。',
@@ -142,6 +145,7 @@ export const onboardingMessages = defineMessages({
   'zh-TW': {
     'ob-label': '初次設定',
     'ob-reopen': '顯示設定精靈',
+    'ob-resume': '繼續設定',
     'ob-welcome': '歡迎使用 TC Translate！',
     'ob-intro':
       '藉助 AI 翻譯文字、圖片、PDF 與語音，並一次產生多種語氣的譯文。也可以校對、講解、產生例句，並透過回譯檢查意思是否正確。',

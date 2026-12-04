@@ -320,6 +320,7 @@ export function App() {
           pdfPageProgress={t.pdfPageProgress}
           onPdfFile={t.importPdfFile}
           providerNeedsSetup={t.providerNeedsSetup}
+          onResumeSetup={t.resumeOnboarding}
           onOpenSettings={t.openSettings}
         />
 
@@ -363,8 +364,9 @@ export function App() {
             </footer>
           </div>
         </div>
-      ) : t.showOnboarding ? (
+      ) : t.onboardingStep !== null ? (
         <Onboarding
+          initialStep={t.onboardingStep}
           nativeLanguage={t.nativeLanguage}
           onNativeLanguageChange={t.updateNativeLanguage}
           settings={t.settings}
