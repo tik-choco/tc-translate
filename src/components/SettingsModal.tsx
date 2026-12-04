@@ -8,6 +8,7 @@ import { useMicrophones } from '../hooks/useMicrophones'
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { MistBuildBanner } from './MistBuildBanner'
 import { AgentToolsSettings } from './AgentToolsSettings'
+import { HelpTip } from './HelpTip'
 import type { Provider, ProviderStatus } from '@tik-choco/mistlib-mcp'
 
 type SettingsModalProps = {
@@ -60,6 +61,7 @@ export function SettingsModal(props: SettingsModalProps) {
           <select aria-label={t('ob-native-language')} value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
             {languageOptions.map(language => <option value={language}>{languageOptionLabel(language)}</option>)}
           </select>
+          <HelpTip topic={t('ob-native-language')}><p>{t('ob-native-language-hint')}</p></HelpTip>
         </div>
         <TranslationDestinationNotice room api />
       </>

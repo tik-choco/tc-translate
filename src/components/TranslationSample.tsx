@@ -4,6 +4,7 @@
 import { useState } from 'preact/hooks'
 import { t } from '../i18n'
 import { languageDisplayName, toneDisplayName } from '../lib/language'
+import { HelpTip } from './HelpTip'
 
 const sampleVariants = [
   { tone: 'Casual', text: 'Can you send me the file by tomorrow?', backTranslation: '明日までにファイルを送ってくれますか？' },
@@ -22,7 +23,6 @@ export function TranslationSample({ open }: { open?: boolean }) {
         <span>{t('translator-sample-source')} · {languageDisplayName('Japanese')}</span>
         <strong lang="ja">明日までにファイルを送ってもらえますか？</strong>
       </div>
-      <p class="ob-text-subtle">{t('translator-sample-compare')}</p>
       <div class="sample-tone-options">
         {sampleVariants.map((variant, index) => (
           <button
@@ -35,6 +35,9 @@ export function TranslationSample({ open }: { open?: boolean }) {
             {toneDisplayName(variant.tone)}
           </button>
         ))}
+        <HelpTip topic={t('translator-sample-label')}>
+          <p>{t('translator-sample-compare')}</p>
+        </HelpTip>
       </div>
       <div class="bubble-list" aria-live="polite" aria-atomic="true">
         <article class="tone-window">
@@ -42,20 +45,24 @@ export function TranslationSample({ open }: { open?: boolean }) {
           <div class="tone-body"><pre lang="en">{text}</pre></div>
         </article>
       </div>
-      <button
-        class="ob-btn"
-        type="button"
-        aria-expanded={showBackTranslation}
-        onClick={() => setShowBackTranslation(!showBackTranslation)}
-      >
-        {t('translator-back-translate')}
-      </button>
+      <div class="help-tip-row">
+        <button
+          class="ob-btn"
+          type="button"
+          aria-expanded={showBackTranslation}
+          onClick={() => setShowBackTranslation(!showBackTranslation)}
+        >
+          {t('translator-back-translate')}
+        </button>
+        <HelpTip topic={t('translator-back-translate')}>
+          <p>{t('translator-sample-back-translation-help')}</p>
+        </HelpTip>
+      </div>
       <div aria-live="polite">
         {showBackTranslation && (
           <div class="selected-history">
             <span>{languageDisplayName('Japanese')}</span>
             <strong lang="ja">{backTranslation}</strong>
-            <p class="ob-text-subtle">{t('translator-sample-back-translation-help')}</p>
           </div>
         )}
       </div>

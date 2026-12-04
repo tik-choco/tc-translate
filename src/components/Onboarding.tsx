@@ -7,20 +7,15 @@
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { TranslationSample } from './TranslationSample'
 import { SetupDialog } from './SetupDialog'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { HelpTip } from './HelpTip'
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   ArrowLeft,
   ArrowRight,
-  BookType,
   Check,
   Cpu,
-  History,
-  Languages,
-  Mic,
   Plug,
-  Send,
   Sparkles,
-  SpellCheck,
   X,
 } from 'lucide-preact'
 import { formatMistaiError, MESSAGES_EN, MESSAGES_JA, MistaiError } from '@tik-choco/mistai'
@@ -170,13 +165,10 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
 
   const advanceLabel = ['ob-start', filled ? 'ob-save-next' : 'ob-skip', 'ob-finish'][step]
 
+  const languageId = useId()
   const features = [
-    { icon: Languages, name: 'ob-feature-translate' },
-    { icon: SpellCheck, name: 'ob-feature-tools' },
-    { icon: Send, name: 'ob-feature-reply' },
-    { icon: BookType, name: 'ob-feature-kanji' },
-    { icon: Mic, name: 'ob-feature-transcribe' },
-    { icon: History, name: 'ob-feature-history' },
+    'ob-feature-translate', 'ob-feature-tools', 'ob-feature-reply',
+    'ob-feature-kanji', 'ob-feature-transcribe', 'ob-feature-history',
   ]
 
   return (
@@ -191,19 +183,23 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
             <div class="ob-hero">
               <Sparkles size={34} />
             </div>
-            <h2 class="ob-title">{t('ob-welcome')}</h2>
-            <p class="ob-text">{t('ob-intro')}</p>
-            <label class="ob-field">
-              <span class="ob-label">{t('ob-native-language')}</span>
-              <select class="ob-input" value={nativeLanguage} onChange={(event) => onNativeLanguageChange(event.currentTarget.value)}>
+            <div class="ob-welcome-title help-tip-row">
+              <h2 class="ob-title">{t('ob-welcome')}</h2>
+              <HelpTip topic={t('ob-welcome')}><p>{t('ob-intro')}</p></HelpTip>
+            </div>
+            <div class="ob-field">
+              <div class="help-tip-row">
+                <label class="ob-label" for={languageId}>{t('ob-native-language')}</label>
+                <HelpTip topic={t('ob-native-language')}><p>{t('ob-native-language-hint')}</p></HelpTip>
+              </div>
+              <select id={languageId} class="ob-input" value={nativeLanguage} onChange={(event) => onNativeLanguageChange(event.currentTarget.value)}>
                 {languageOptions.map((language) => (
                   <option key={language} value={language}>
                     {languageOptionLabel(language)}
                   </option>
                 ))}
               </select>
-              <span class="ob-text-subtle">{t('ob-native-language-hint')}</span>
-            </label>
+            </div>
             <TranslationSample />
           </div>
         ) : null}
@@ -213,8 +209,11 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
             <div class="ob-step-head">
               <Cpu size={20} />
               <h2 class="ob-title">{t('ob-llm-title')}</h2>
+              <HelpTip topic={t('ob-llm-title')}>
+                <p>{t('ob-llm-lead')}</p>
+                <p>{t('ob-llm-note')}</p>
+              </HelpTip>
             </div>
-            <p class="ob-text">{t('ob-llm-lead')}</p>
             <label class="ob-field">
               <span class="ob-label">{t('ob-base-url')}</span>
               <input
@@ -256,13 +255,14 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
               ) : null}
             </div>
             {test.phase === 'error' ? (
-              <p class="ob-error" role="alert">
-                {t('ob-test-failed')}{test.message ? ` · ${test.message}` : ''}
-                <br />
-                {t(test.hint)} {t('ob-test-retry-hint')}
-              </p>
+              <div class="help-tip-row">
+                <p class="ob-error" role="alert">{t('ob-test-failed')} · {t(test.hint)}</p>
+                <HelpTip topic={t('ob-test-failed')}>
+                  {test.message ? <p>{test.message}</p> : null}
+                  <p>{t('ob-test-retry-hint')}</p>
+                </HelpTip>
+              </div>
             ) : null}
-            <p class="ob-text-subtle">{t('ob-llm-note')}</p>
           </div>
         ) : null}
 
@@ -271,18 +271,15 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
             <div class="ob-step-head">
               <Check size={20} />
               <h2 class="ob-title">{t('ob-done-title')}</h2>
+              <HelpTip topic={t('ob-label')}>
+                <ul>
+                  {features.map((name) => (
+                    <li key={name}><strong>{t(name)}</strong> — {t(`${name}-text`)}</li>
+                  ))}
+                </ul>
+                <p>{t('ob-done-note')}</p>
+              </HelpTip>
             </div>
-            <ul class="ob-feature-list">
-              {features.map(({ icon: Icon, name }) => (
-                <li key={name}>
-                  <Icon size={16} />
-                  <span>
-                    <strong>{t(name)}</strong> — {t(`${name}-text`)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p class="ob-text-subtle">{t('ob-done-note')}</p>
           </div>
         ) : null}
 

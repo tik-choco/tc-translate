@@ -6,6 +6,7 @@ import { languageOptions, transcribeLangStorageKey } from '../../constants'
 import { t } from '../../i18n'
 import { appendTranscript } from '../../lib/format'
 import { languageOptionLabel } from '../../lib/language'
+import { HelpTip } from '../../components/HelpTip'
 import { ProviderSetupGuide } from '../../components/ProviderSetupGuide'
 import type { SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
 import type { ProviderSettings, SttSettings } from '../../types'
@@ -130,6 +131,7 @@ export function TranscribePanel({ settings, sttSettings, llmConfig, onOpenSettin
         <div class="transcribe-keep-log">
           <Switch label={t('transcribe-simul-toggle')} checked={simul.enabled} onChange={simul.setEnabled} />
           {t('transcribe-simul-toggle')}
+          <HelpTip topic={t('transcribe-simul-toggle')}><p>{t('transcribe-simul-empty')}</p></HelpTip>
         </div>
 
         <button
@@ -211,10 +213,8 @@ export function TranscribePanel({ settings, sttSettings, llmConfig, onOpenSettin
             <ProviderSetupGuide onOpenSettings={onOpenSettings} />
           ) : (
             <div class="transcribe-simul-panel">
-              {simul.entries.length === 0 ? (
-                <p class="transcribe-simul-empty">
-                  {simul.targetLanguages.length === 0 ? t('transcribe-simul-no-languages') : t('transcribe-simul-empty')}
-                </p>
+              {simul.entries.length === 0 && simul.targetLanguages.length === 0 ? (
+                <p class="transcribe-simul-empty">{t('transcribe-simul-no-languages')}</p>
               ) : (
                 simul.entries.map((entry) => (
                   <div class="transcribe-simul-entry" key={entry.id}>

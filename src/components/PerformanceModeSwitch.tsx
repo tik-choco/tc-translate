@@ -4,6 +4,7 @@ import { useId } from 'preact/hooks'
 import { performanceModes } from '../constants'
 import { t } from '../i18n'
 import type { PerformanceMode } from '../types'
+import { HelpTip } from './HelpTip'
 
 const icons: Record<PerformanceMode, typeof Gauge> = {
   normal: Gauge,
@@ -22,31 +23,36 @@ type PerformanceModeSwitchProps = {
 export const PerformanceModeSwitch = memo(function PerformanceModeSwitch({ mode, onChange }: PerformanceModeSwitchProps) {
   const descriptionId = useId()
   return (
-    <div class="performance-switch" role="radiogroup" aria-label={t('translator-performance')}>
-      {performanceModes.map((option) => {
-        const Icon = icons[option]
-        const selected = option === mode
-        const hintId = `${descriptionId}-${option}`
-        const label = t(`translator-performance-${option}`)
-        return (
-          <button
-            type="button"
-            role="radio"
-            key={option}
-            aria-checked={selected}
-            aria-label={label}
-            aria-describedby={hintId}
-            class={`performance-option ${option} ${selected ? 'selected' : ''}`}
-            onClick={() => onChange(option)}
-          >
-            <span class="performance-option-label">
+    <div class="help-tip-row">
+      <div class="performance-switch" role="radiogroup" aria-label={t('translator-performance')}>
+        {performanceModes.map((option) => {
+          const Icon = icons[option]
+          const selected = option === mode
+          const hintId = `${descriptionId}-${option}`
+          return (
+            <button
+              type="button"
+              role="radio"
+              key={option}
+              aria-checked={selected}
+              aria-describedby={hintId}
+              class={`performance-option ${option} ${selected ? 'selected' : ''}`}
+              onClick={() => onChange(option)}
+            >
               <Icon size={13} aria-hidden="true" />
-              {label}
-            </span>
-            <small id={hintId}>{t(`translator-performance-${option}-hint`)}</small>
-          </button>
-        )
-      })}
+              {t(`translator-performance-${option}`)}
+              <span hidden id={hintId}>{t(`translator-performance-${option}-hint`)}</span>
+            </button>
+          )
+        })}
+      </div>
+      <HelpTip topic={t('translator-performance')}>
+        <ul>
+          {performanceModes.map((option) => (
+            <li key={option}><strong>{t(`translator-performance-${option}`)}</strong> — {t(`translator-performance-${option}-hint`)}</li>
+          ))}
+        </ul>
+      </HelpTip>
     </div>
   )
 })

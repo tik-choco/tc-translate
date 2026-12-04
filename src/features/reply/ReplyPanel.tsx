@@ -3,6 +3,7 @@ import type { JSX } from 'preact'
 import { t } from '../../i18n'
 import { createId } from '../../lib/format'
 import { AutoOptionsPicker } from '../../components/AutoOptionsPicker'
+import { HelpTip } from '../../components/HelpTip'
 import { NuancePicker } from '../../components/NuancePicker'
 import { ProviderSetupGuide } from '../../components/ProviderSetupGuide'
 import type { ProviderSettings, ReplyResult, TranslationHistoryItem, TranslationNuance } from '../../types'
@@ -110,9 +111,12 @@ export function ReplyPanel({
 
       <div class="reply-field">
         <div class="reply-field-header">
-          <label class="reply-label" for="reply-own-message">
-            {t('reply-own-label')}
-          </label>
+          <div class="help-tip-row">
+            <label class="reply-label" for="reply-own-message">
+              {t('reply-own-label')}
+            </label>
+            <HelpTip topic={t('reply-own-label')}><p>{t('reply-empty')}</p></HelpTip>
+          </div>
           {/* Shared with the Translate tab: how the reply should come across. */}
           <div class="reply-nuance">
             <NuancePicker nuance={nuance} onChange={onNuanceChange} />
@@ -139,11 +143,11 @@ export function ReplyPanel({
           class={`primary-button ${reply.status === 'loading' ? 'loading' : ''}`}
           onClick={() => void reply.handleTranslate()}
           disabled={!reply.canTranslate || reply.status === 'loading'}
-          title={providerNeedsSetup ? t('translator-setup-required-hint') : t('reply-translate-button')}
+          title={providerNeedsSetup ? t('translator-setup-required-hint') : `${t('reply-translate-button')} (Ctrl + Enter)`}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
         >
           {reply.status === 'loading' ? <LoaderCircle size={17} /> : <Send size={17} />}
           {t('reply-translate-button')}
-          <span class="reply-shortcut-hint">Ctrl + Enter</span>
         </button>
       </div>
 
@@ -208,12 +212,7 @@ export function ReplyPanel({
               ) : null}
             </div>
           </div>
-        ) : (
-          <div class="empty-state">
-            <Send size={22} />
-            <span>{t('reply-empty')}</span>
-          </div>
-        )}
+        ) : null}
       </div>
 
       <div class="reply-options">

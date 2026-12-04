@@ -343,13 +343,6 @@ textarea {
   pointer-events: none;
 }
 
-.image-input-hint {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 /* "Auto" pill + popover (AutoOptionsPicker), shared with the Reply tab. */
 .auto-options {
   position: relative;
@@ -434,7 +427,7 @@ textarea {
 
 .auto-option {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 8px 6px;
   border-radius: var(--radius-s);
@@ -445,20 +438,9 @@ textarea {
   background: var(--surface-2);
 }
 
-.auto-option-text {
-  display: grid;
-  gap: 2px;
-}
-
-.auto-option-text strong {
+.auto-option strong {
   color: var(--text-strong);
   font-size: 13px;
-}
-
-.auto-option-text small {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.4;
 }
 
 .submit-row {
@@ -583,9 +565,9 @@ textarea {
 }
 
 .more-actions-item {
-  min-height: 48px;
+  min-height: 36px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 8px;
   border: 1px solid transparent;
@@ -627,20 +609,9 @@ textarea {
   color: var(--primary);
 }
 
-.more-actions-text {
-  display: grid;
-  gap: 2px;
-}
-
-.more-actions-text strong {
+.more-actions-item strong {
   color: var(--text-strong);
   font-size: 13px;
-}
-
-.more-actions-text small {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -649,7 +620,7 @@ textarea {
   }
 }
 
-/* Mode switch + shortcut hint on the left; the action buttons stay right. */
+/* Mode switch and auto options on the left; the action buttons stay right. */
 .submit-row-lead {
   display: flex;
   flex-wrap: wrap;
@@ -658,29 +629,13 @@ textarea {
   margin-right: auto;
 }
 
-/* Shortcut hint hangs just under its button, taken out of flow so
-   it neither widens the button nor makes the row taller. */
-.button-with-hint {
-  position: relative;
+.translate-button-wrap {
   display: flex;
-}
-
-.submit-row .shortcut-hint {
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--text-muted);
-  font-size: 10px;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
 }
 
 .performance-switch {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 360px);
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -688,8 +643,9 @@ textarea {
 }
 
 .performance-option {
-  display: grid;
-  align-content: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 4px;
   padding: 6px;
   border: 1px solid transparent;
@@ -704,20 +660,6 @@ textarea {
     color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
-}
-
-.performance-option-label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.performance-option small {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
 }
 
 .performance-option:hover,
@@ -849,7 +791,7 @@ textarea {
 
 .nuance-section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -931,12 +873,6 @@ textarea {
 .nuance-mood:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.nuance-hint {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
 }
 
 .nuance-emotions {
@@ -1266,5 +1202,17 @@ textarea {
 
   .input-action-group {
     padding-left: 5px;
+  }
+
+  .input-shell:not(.has-image) textarea {
+    margin-bottom: 60px;
+  }
+
+  .input-shell:not(.has-image) .input-actions {
+    bottom: 25px;
+  }
+
+  .input-shell:not(.has-image) .character-count {
+    bottom: 9px;
   }
 }

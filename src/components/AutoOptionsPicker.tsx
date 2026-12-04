@@ -3,6 +3,7 @@ import { Switch } from '@tik-choco/mistai/preact'
 import { memo } from 'preact/compat'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
 
 type AutoOptionsPickerProps = {
   backTranslate: boolean
@@ -57,20 +58,23 @@ export const AutoOptionsPicker = memo(function AutoOptionsPicker({
       </button>
       {open ? (
         <div class="auto-options-popover" role="dialog" aria-label={t('auto-options')}>
-          <span class="auto-options-title">{t('auto-options-title')}</span>
+          <div class="auto-options-title help-tip-row">
+            {t('auto-options')}
+            <HelpTip topic={t('auto-options')}>
+              <p>{t('auto-options-title')}</p>
+              <ul>
+                <li><strong>{t('auto-options-back-translate')}</strong> — {t('auto-options-back-translate-hint')}</li>
+                <li><strong>{t('auto-options-copy')}</strong> — {t('auto-options-copy-hint')}</li>
+              </ul>
+            </HelpTip>
+          </div>
           <div class="auto-option">
             <Switch label={t('auto-options-back-translate')} checked={backTranslate} onChange={onBackTranslateChange} />
-            <span class="auto-option-text">
-              <strong>{t('auto-options-back-translate')}</strong>
-              <small>{t('auto-options-back-translate-hint')}</small>
-            </span>
+            <strong>{t('auto-options-back-translate')}</strong>
           </div>
           <div class="auto-option">
             <Switch label={t('auto-options-copy')} checked={copy} onChange={onCopyChange} />
-            <span class="auto-option-text">
-              <strong>{t('auto-options-copy')}</strong>
-              <small>{t('auto-options-copy-hint')}</small>
-            </span>
+            <strong>{t('auto-options-copy')}</strong>
           </div>
         </div>
       ) : null}

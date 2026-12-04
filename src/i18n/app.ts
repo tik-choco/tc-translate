@@ -3,6 +3,7 @@ import { defineMessages } from './types'
 // App shell (top bar, tabs), settings frame, and speech errors.
 export const appMessages = defineMessages({
   en: {
+    'help-tip-label': 'Help: {topic}',
     'tab-translate': 'Translate',
     'tab-kanji': 'Kanji',
     'tab-transcribe': 'Transcribe',
@@ -30,6 +31,7 @@ export const appMessages = defineMessages({
       'Browser speech recognition only works live from the microphone; switch the STT engine to API or Network to transcribe an audio file.',
   },
   ja: {
+    'help-tip-label': 'ヘルプ: {topic}',
     'tab-translate': '翻訳',
     'tab-kanji': '漢字',
     'tab-transcribe': '文字起こし',
@@ -57,6 +59,7 @@ export const appMessages = defineMessages({
       'ブラウザの音声認識はマイクからのライブ入力のみ対応しています。音声ファイルを文字起こしするには、STTエンジンをAPIまたはネットワークに切り替えてください。',
   },
   'zh-CN': {
+    'help-tip-label': '帮助：{topic}',
     'tab-translate': '翻译',
     'tab-kanji': '汉字',
     'tab-transcribe': '语音转写',
@@ -81,6 +84,7 @@ export const appMessages = defineMessages({
     'stt-browser-file-unsupported': '浏览器语音识别仅支持通过麦克风实时输入。要转写音频文件，请将 STT 引擎切换为 API 或网络。',
   },
   'zh-TW': {
+    'help-tip-label': '說明：{topic}',
     'tab-translate': '翻譯',
     'tab-kanji': '漢字',
     'tab-transcribe': '語音轉寫',

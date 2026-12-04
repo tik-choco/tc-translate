@@ -8,6 +8,7 @@ import { detectScript, speechCodeForScript } from '../lib/language'
 import { AutoOptionsPicker } from './AutoOptionsPicker'
 import { ExampleOutput } from './ExampleOutput'
 import { ExplainOutput } from './ExplainOutput'
+import { HelpTip } from './HelpTip'
 import { MoreActionsMenu } from './MoreActionsMenu'
 import { NuancePicker } from './NuancePicker'
 import { PerformanceModeSwitch } from './PerformanceModeSwitch'
@@ -193,7 +194,6 @@ export function TranslatorPanel({
   onOpenSettings,
 }: TranslatorPanelProps) {
   const placeholder = imageInput ? t('translator-placeholder-image') : t('translator-placeholder-default')
-  const showImageHint = !sourceText && !imageInput
   const sourceSpeechId = 'source-text'
   const canSpeakSource = speechSupported && Boolean(sourceText.trim())
   const sourceSpeechLang = useMemo(
@@ -373,7 +373,6 @@ export function TranslatorPanel({
               }}
               placeholder={placeholder}
               aria-label={t('translator-source-label')}
-              aria-describedby={showImageHint ? 'translator-image-hint' : undefined}
             />
             <input
               ref={fileInputRef}
@@ -478,6 +477,10 @@ export function TranslatorPanel({
                 >
                   <FileUp size={18} />
                 </button>
+                <HelpTip topic={t('translator-source-label')}>
+                  <p>{t('translator-translations-empty')}</p>
+                  <p>{t('translator-image-input-hint')}</p>
+                </HelpTip>
               </div>
             </div>
             {imageInput ? (
@@ -499,9 +502,6 @@ export function TranslatorPanel({
             ) : null}
             <span class="character-count">{t('translator-char-count', { count: sourceText.length })}</span>
           </div>
-          {showImageHint ? (
-            <p class="image-input-hint" id="translator-image-hint">{t('translator-image-input-hint')}</p>
-          ) : null}
           {isRecording && liveTranscript ? (
             <p class="live-transcript" aria-live="polite">
               <Mic size={14} />
@@ -574,11 +574,12 @@ export function TranslatorPanel({
               <ClipboardPaste size={16} aria-hidden="true" />
               <span class="paste-translate-label">{t('translator-paste-and-translate')}</span>
             </button>
-            <div class="button-with-hint translate-button-wrap">
+            <div class="translate-button-wrap">
               <button
                 type="button"
                 class={`primary-button translate-button ${status === 'loading' ? 'loading' : ''}`}
                 aria-describedby={status === 'loading' && translatingViaRoom ? 'translation-room-stop' : undefined}
+                aria-keyshortcuts={status !== 'loading' ? 'Control+Enter Meta+Enter' : undefined}
                 onClick={status === 'loading' ? onCancelTranslate : onTranslate}
                 disabled={status !== 'loading' && !canTranslate}
                 title={
@@ -586,13 +587,12 @@ export function TranslatorPanel({
                     ? t('translator-cancel')
                     : providerNeedsSetup
                       ? t('translator-setup-required-hint')
-                      : t('translator-translate')
+                      : `${t('translator-translate')} (Ctrl + Enter)`
                 }
               >
                 {status === 'loading' ? <Square size={17} /> : <Play size={17} />}
                 {status === 'loading' ? t('translator-cancel') : t('translator-translate')}
               </button>
-              <span class="shortcut-hint">Ctrl + Enter</span>
             </div>
           </div>
           {status === 'loading' && translatingViaRoom && (

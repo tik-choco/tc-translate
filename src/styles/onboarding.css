@@ -122,15 +122,8 @@
   font-size: 1.15rem;
 }
 
-.ob-text {
-  margin: 0;
-  color: var(--text);
-  line-height: 1.7;
-}
-
-.ob-text-subtle {
-  color: var(--text-subtle);
-  font-size: 0.9rem;
+.ob-welcome-title {
+  justify-content: center;
 }
 
 .ob-field {
@@ -315,31 +308,6 @@
   background: var(--primary-hover);
   border-color: var(--primary-hover);
   box-shadow: var(--shadow-2);
-}
-
-.ob-feature-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ob-feature-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  line-height: 1.6;
-}
-
-.ob-feature-list li > svg {
-  flex: none;
-  color: var(--primary);
-  background: var(--primary-soft);
-  box-sizing: content-box;
-  padding: 6px;
-  border-radius: 50%;
 }
 
 .ob-footer {

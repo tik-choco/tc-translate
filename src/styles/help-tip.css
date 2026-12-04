@@ -1,0 +1,82 @@
+.help-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.help-tip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.help-tip > .help-tip-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.help-tip-button > span {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 11px/1 system-ui, sans-serif;
+}
+
+.help-tip > .help-tip-button:hover,
+.help-tip > .help-tip-button[aria-expanded="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.help-tip > .help-tip-button:focus-visible,
+.help-tip-panel:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.help-tip-panel {
+  position: fixed;
+  z-index: 50;
+  inset: auto;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-menu);
+  font: 400 13px/1.55 system-ui, sans-serif;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.help-tip-panel p,
+.help-tip-panel ul {
+  margin: 0;
+}
+
+.help-tip-panel ul {
+  padding-inline-start: 18px;
+}
+
+.help-tip-panel > * + *,
+.help-tip-panel li + li {
+  margin-top: 6px;
+}

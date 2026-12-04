@@ -3,6 +3,7 @@ import type { Provider, ProviderStatus } from '@tik-choco/mistlib-mcp'
 import { t } from '../i18n'
 import type { PendingApproval } from '../hooks/useAgentTools'
 import { namespace, summarizeApprovalText } from '../lib/agent-tools/tools'
+import { HelpTip } from './HelpTip'
 import '../styles/agent-tools.css'
 
 export function AgentToolsSettings({ provider, status }: { provider: Provider | null; status: ProviderStatus }) {
@@ -35,9 +36,18 @@ export function AgentToolsSettings({ provider, status }: { provider: Provider | 
     finally { setBusy(false) }
   }
   return <section class="agent-tools-section">
-    <h3>{t('agent-heading')}</h3>
-    <p>{t('agent-description')}</p>
-    <p>{t('agent-shared')}</p>
+    <div class="help-tip-row">
+      <h3>{t('agent-heading')}</h3>
+      <HelpTip topic={t('agent-heading')}>
+        <p>{t('agent-description')}</p>
+        <p>{t('agent-shared')}</p>
+        <p><strong>{t(status.state === 'connected' ? 'agent-tools-published' : 'agent-tools-available')}</strong></p>
+        <ul>
+          <li><code>{namespace}__history_list</code> — {t('agent-history')}</li>
+          <li><code>{namespace}__text</code> — {t('agent-text')}</li>
+        </ul>
+      </HelpTip>
+    </div>
     <p role="status"><strong>{t('agent-status')}:</strong> {t('agent-state-' + status.state)}</p>
     {status.fingerprint && <p><strong>{t('agent-fingerprint')}:</strong> <code>{status.fingerprint}</code></p>}
     {(status.state === 'unpaired' || status.state === 'error') && <form class="agent-tools-row" onSubmit={event => { event.preventDefault(); void pair() }}>
@@ -46,11 +56,6 @@ export function AgentToolsSettings({ provider, status }: { provider: Provider | 
     </form>}
     {status.state !== 'unpaired' && <button type="button" disabled={!provider || busy} onClick={() => void unpair()}>{t('agent-unpair')}</button>}
     {error && <p class="agent-tools-error" role="alert">{t('agent-error')}</p>}
-    <h4>{t(status.state === 'connected' ? 'agent-tools-published' : 'agent-tools-available')}</h4>
-    <ul>
-      <li><code>{namespace}__history_list</code> — {t('agent-history')}</li>
-      <li><code>{namespace}__text</code> — {t('agent-text')}</li>
-    </ul>
   </section>
 }
 

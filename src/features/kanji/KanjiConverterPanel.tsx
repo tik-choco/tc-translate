@@ -2,6 +2,7 @@ import { LoaderCircle, RefreshCw, Sparkles } from 'lucide-preact'
 import type { ComponentChildren } from 'preact'
 import { memo } from 'preact/compat'
 import { useEffect, useMemo, useState } from 'preact/hooks'
+import { HelpTip } from '../../components/HelpTip'
 import { t } from '../../i18n'
 import type { ProviderSettings } from '../../types'
 import { translateKanji } from './kanjiConversion'
@@ -107,9 +108,12 @@ function KanjiConverterPanelImpl({ settings, providerNeedsSetup, onOpenSettings 
   return (
     <div class="kanji-panel">
       <div class="kanji-source">
-        <label class="kanji-source-label" for="kanji-source-input">
-          {t('kanji-input-label')}
-        </label>
+        <div class="help-tip-row">
+          <label class="kanji-source-label" for="kanji-source-input">
+            {t('kanji-input-label')}
+          </label>
+          <HelpTip topic={t('kanji-input-label')}><p>{t('kanji-hover-hint')}</p></HelpTip>
+        </div>
         <textarea
           id="kanji-source-input"
           class="kanji-source-input"
@@ -118,7 +122,6 @@ function KanjiConverterPanelImpl({ settings, providerNeedsSetup, onOpenSettings 
           placeholder={t('kanji-input-placeholder')}
           onInput={(event) => setSource((event.target as HTMLTextAreaElement).value)}
         />
-        <span class="kanji-source-hint">{t('kanji-hover-hint')}</span>
       </div>
       <div class="kanji-results">
         <KanjiResultRow

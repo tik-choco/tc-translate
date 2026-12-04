@@ -2,6 +2,7 @@ import { ChevronDown, Ellipsis, LoaderCircle } from 'lucide-preact'
 import type { ComponentChildren } from 'preact'
 import { useEffect, useId, useRef, useState } from 'preact/hooks'
 import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
 
 export type MoreAction = {
   id: string
@@ -17,7 +18,7 @@ export type MoreAction = {
 
 type MoreActionsMenuProps = {
   actions: MoreAction[]
-  // Shown on each item instead of its hint while no engine is set up.
+  // Describes unavailable items while no engine is set up.
   setupHint?: string
 }
 
@@ -85,7 +86,7 @@ export function MoreActionsMenu({ actions, setupHint }: MoreActionsMenuProps) {
   }
 
   return (
-    <div class="more-actions" ref={rootRef}>
+    <div class="more-actions help-tip-row" ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -115,6 +116,13 @@ export function MoreActionsMenu({ actions, setupHint }: MoreActionsMenuProps) {
         <span class="more-actions-label">{current ? current.label : t('translator-more-actions')}</span>
         <ChevronDown size={14} aria-hidden="true" class="more-actions-chevron" />
       </button>
+      <HelpTip topic={t('translator-more-actions')}>
+        <ul>
+          {actions.map((action) => (
+            <li key={action.id}><strong>{action.label}</strong> — {action.hint}</li>
+          ))}
+        </ul>
+      </HelpTip>
       {open ? (
         <div
           ref={menuRef}
@@ -133,6 +141,8 @@ export function MoreActionsMenu({ actions, setupHint }: MoreActionsMenuProps) {
               class={`more-actions-item ${action.current ? 'current' : ''}`}
               aria-disabled={action.disabled ? 'true' : undefined}
               aria-current={action.current ? 'true' : undefined}
+              aria-describedby={`${menuId}-${action.id}-hint`}
+              title={action.disabled && setupHint ? setupHint : action.hint}
               onClick={() => {
                 if (action.disabled) return
                 close(true)
@@ -142,10 +152,8 @@ export function MoreActionsMenu({ actions, setupHint }: MoreActionsMenuProps) {
               <span class="more-actions-icon" aria-hidden="true">
                 {action.loading ? <LoaderCircle size={16} class="spin" /> : action.icon}
               </span>
-              <span class="more-actions-text">
-                <strong>{action.label}</strong>
-                <small>{action.disabled && setupHint ? setupHint : action.hint}</small>
-              </span>
+              <strong>{action.label}</strong>
+              <span hidden id={`${menuId}-${action.id}-hint`}>{action.disabled && setupHint ? setupHint : action.hint}</span>
             </button>
           ))}
         </div>

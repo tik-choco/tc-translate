@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, HeartHandshake, Clipboard, Download, LoaderCircle, RefreshCw, ScrollText, Square, Volume2 } from 'lucide-preact'
+import { ArrowLeftRight, Check, HeartHandshake, Clipboard, Download, LoaderCircle, RefreshCw, Square, Volume2 } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
 import { speechCodeForLanguage, toneDisplayName } from '../lib/language'
@@ -216,18 +216,11 @@ export const TranslationOutput = memo(function TranslationOutput({
         </span>
       ) : null}
       {backTranslation ? <BackTranslationPanel backTranslation={backTranslation} /> : null}
-      {status !== 'loading' && !hasTranslations ? (
-        providerNeedsSetup ? (
-          <>
-            <ProviderSetupGuide onOpenSettings={onOpenSettings} onResumeSetup={onResumeSetup} />
-            <TranslationSample />
-          </>
-        ) : (
-          <div class="empty-state">
-            <ScrollText size={22} />
-            <span>{t('translator-translations-empty')}</span>
-          </div>
-        )
+      {status !== 'loading' && !hasTranslations && providerNeedsSetup ? (
+        <>
+          <ProviderSetupGuide onOpenSettings={onOpenSettings} onResumeSetup={onResumeSetup} />
+          <TranslationSample />
+        </>
       ) : null}
     </>
   )

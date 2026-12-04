@@ -175,11 +175,6 @@
     top: 0;
     z-index: 2;
   }
-
-  /* A half-width column can't fit the hint as well as every action button. */
-  .translator.side-by-side .submit-row .shortcut-hint {
-    display: none;
-  }
 }
 
 .translator.no-output .text-pane textarea {

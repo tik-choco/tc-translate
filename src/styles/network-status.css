@@ -91,11 +91,12 @@
   margin: 8px 12px 0;
 }
 
-.translation-destination-notice p {
+.translation-destination-notice > p,
+.translation-destination-notice > .help-tip-row > p {
   margin: 0;
 }
 
-.translation-destination-notice p + p {
+.translation-destination-notice > .help-tip-row + p {
   margin-top: 4px;
 }
 

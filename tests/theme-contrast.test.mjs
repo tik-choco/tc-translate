@@ -7,6 +7,7 @@ const AA = 4.5
 
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
 const inputCss = readFileSync(new URL('../src/styles/input.css', import.meta.url), 'utf8')
+const helpCss = readFileSync(new URL('../src/styles/help-tip.css', import.meta.url), 'utf8')
 
 function tokens(selector) {
   const start = css.indexOf(`${selector} {`)
@@ -78,14 +79,15 @@ for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
     assert.deepEqual(failures, [])
   })
 
-  test(`${themeName} input hints meet WCAG AA contrast at their styled opacity`, () => {
-    for (const [selector, background] of [
-      ['.character-count', 'surface'],
-      ['.submit-row .shortcut-hint', 'page'],
+  test(`${themeName} input counter and help meet WCAG AA contrast`, () => {
+    for (const [source, selector, background] of [
+      [inputCss, '.character-count', 'surface'],
+      [helpCss, '.help-tip > .help-tip-button', 'surface'],
+      [helpCss, '.help-tip-panel', 'surface'],
     ]) {
-      const start = inputCss.indexOf(`\n${selector} {`)
+      const start = source.indexOf(`\n${selector} {`)
       assert.notEqual(start, -1, `${selector} rule missing`)
-      const rule = inputCss.slice(start, inputCss.indexOf('\n}', start))
+      const rule = source.slice(start, source.indexOf('\n}', start))
       const foreground = rule.match(/\bcolor:\s*var\(--([\w-]+)\);/)?.[1]
       assert.ok(foreground, `${selector} text color token missing`)
       const opacity = Number(rule.match(/\bopacity:\s*([^;]+);/)?.[1] ?? 1)

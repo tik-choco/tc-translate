@@ -14,15 +14,14 @@ import {
 import { t } from '../i18n'
 import { emojiForEmotion, hasNuanceSettings, isNuanceActive } from '../lib/nuance'
 import type { NuanceMood, TranslationNuance } from '../types'
+import { HelpTip } from './HelpTip'
 
 // Space kept between the popover and the bottom of the viewport, and the
 // smallest height worth showing before scrolling it into view instead.
 const popoverViewportMargin = 12
 const popoverMinHeight = 240
 
-// One stepped slider (intimacy, stance). Labels come from
-// `translator-nuance-<group>-<level>` and `...-<level>-hint`; the two ends of
-// the scale are labelled under the track.
+// One stepped slider (intimacy, stance), with both ends labelled under the track.
 function NuanceSlider<T extends string>({
   group,
   levels,
@@ -35,10 +34,23 @@ function NuanceSlider<T extends string>({
   onChange: (value: T) => void
 }) {
   const index = Math.max(0, levels.indexOf(value))
+  const descriptionId = useId()
+  const label = t(`translator-nuance-${group}`)
   return (
     <div class="nuance-section">
       <div class="nuance-section-head">
-        <span class="nuance-section-title">{t(`translator-nuance-${group}`)}</span>
+        <div class="help-tip-row">
+          <span class="nuance-section-title">{label}</span>
+          <HelpTip topic={label}>
+            <ul>
+              {levels.map((level) => (
+                <li key={level}>
+                  <strong>{t(`translator-nuance-${group}-${level}`)}</strong> — {t(`translator-nuance-${group}-${level}-hint`)}
+                </li>
+              ))}
+            </ul>
+          </HelpTip>
+        </div>
         <strong class="nuance-level-name">{t(`translator-nuance-${group}-${value}`)}</strong>
       </div>
       <input
@@ -48,8 +60,9 @@ function NuanceSlider<T extends string>({
         max={levels.length - 1}
         step={1}
         value={index}
-        aria-label={t(`translator-nuance-${group}`)}
+        aria-label={label}
         aria-valuetext={t(`translator-nuance-${group}-${value}`)}
+        aria-describedby={descriptionId}
         onInput={(event) => {
           const next = levels[Number(event.currentTarget.value)]
           if (next) onChange(next)
@@ -59,7 +72,7 @@ function NuanceSlider<T extends string>({
         <span>{t(`translator-nuance-${group}-${levels[0]}`)}</span>
         <span>{t(`translator-nuance-${group}-${levels[levels.length - 1]}`)}</span>
       </div>
-      <p class="nuance-hint">{t(`translator-nuance-${group}-${value}-hint`)}</p>
+      <span hidden id={descriptionId}>{t(`translator-nuance-${group}-${value}-hint`)}</span>
     </div>
   )
 }
@@ -253,8 +266,15 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
           {/* Spoken vs written: independent of the relationship above, which
               keeps deciding how polite the wording is. */}
           <div class="nuance-section">
-            <div class="nuance-section-head">
+            <div class="help-tip-row">
               <span class="nuance-section-title">{t('translator-nuance-style')}</span>
+              <HelpTip topic={t('translator-nuance-style')}>
+                <ul>
+                  {nuanceStyles.map((option) => (
+                    <li key={option}><strong>{t(`translator-nuance-style-${option}`)}</strong> — {t(`translator-nuance-style-${option}-hint`)}</li>
+                  ))}
+                </ul>
+              </HelpTip>
             </div>
             <div class="nuance-styles" role="radiogroup" aria-label={t('translator-nuance-style')}>
               {nuanceStyles.map((option) => (
@@ -271,7 +291,6 @@ export const NuancePicker = memo(function NuancePicker({ nuance, onChange }: Nua
                 </button>
               ))}
             </div>
-            <p class="nuance-hint">{t(`translator-nuance-style-${style}-hint`)}</p>
           </div>
           <div class="nuance-section">
             <div class="nuance-section-head">

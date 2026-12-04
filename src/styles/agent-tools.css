@@ -6,12 +6,11 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-.agent-tools-section h3, .agent-tools-section h4 { color: var(--text-strong); margin: 8px 0; }
-.agent-tools-section p { margin: 8px 0; }
-.agent-tools-section ul { padding-inline-start: 20px; }
+.agent-tools-section h3 { color: var(--text-strong); margin: 8px 0; }
+.agent-tools-section > p { margin: 8px 0; }
 .agent-tools-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0; }
 .agent-tools-row label { display: grid; gap: 4px; flex: 1; min-width: min(180px, 100%); }
-.agent-tools-row input, .agent-tools-section button, .agent-approval-dialog button {
+.agent-tools-row input, .agent-tools-row button, .agent-tools-section > button, .agent-approval-dialog button {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-s);
   padding: 8px 12px;

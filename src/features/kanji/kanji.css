@@ -29,11 +29,6 @@
   resize: vertical;
 }
 
-.kanji-source-hint {
-  font-size: 0.78rem;
-  color: var(--text-subtle);
-}
-
 .kanji-source-input::placeholder {
   color: var(--text-subtle);
 }

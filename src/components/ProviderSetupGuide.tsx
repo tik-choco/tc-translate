@@ -1,5 +1,5 @@
-import { Sparkles } from 'lucide-preact'
 import { t } from '../i18n'
+import { HelpTip } from './HelpTip'
 
 type ProviderSetupGuideProps = {
   onResumeSetup?: () => void
@@ -13,30 +13,29 @@ type ProviderSetupGuideProps = {
 export function ProviderSetupGuide({ onOpenSettings, onResumeSetup }: ProviderSetupGuideProps) {
   return (
     <div class="setup-guide">
-      <span class="setup-guide-icon" aria-hidden="true">
-        <Sparkles size={22} />
-      </span>
-      <strong>{t('setup-guide-title')}</strong>
-      <p>{t('setup-guide-body')}</p>
+      <div class="help-tip-row">
+        <strong>{t('setup-guide-title')}</strong>
+        <HelpTip topic={t('setup-guide-title')}>
+          <p>{t('setup-guide-body')}</p>
+          <ul>
+            <li>{t('setup-guide-option-api')}</li>
+            <li>{t('setup-guide-option-room')}</li>
+          </ul>
+        </HelpTip>
+      </div>
       {onResumeSetup && (
         <button type="button" class="primary-button" onClick={onResumeSetup}>
           {t('ob-resume')}
         </button>
       )}
-      <ul class="setup-guide-options">
-        <li>
-          {t('setup-guide-option-api')}
-          <button type="button" class="primary-button" onClick={() => onOpenSettings('http')}>
-            {t('setup-guide-api-button')}
-          </button>
-        </li>
-        <li>
-          {t('setup-guide-option-room')}
-          <button type="button" class="primary-button" onClick={() => onOpenSettings('room')}>
-            {t('setup-guide-room-button')}
-          </button>
-        </li>
-      </ul>
+      <div class="setup-guide-actions">
+        <button type="button" class="primary-button" onClick={() => onOpenSettings('http')}>
+          {t('setup-guide-api-button')}
+        </button>
+        <button type="button" class="primary-button" onClick={() => onOpenSettings('room')}>
+          {t('setup-guide-room-button')}
+        </button>
+      </div>
     </div>
   )
 }

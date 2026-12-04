@@ -4,6 +4,7 @@ import { defineMessages } from './types'
 // with `voice-` / `network-` to avoid collisions with other bundles.
 export const settingsMessages = defineMessages({
   en: {
+    'destination-room-summary': 'Shared room: Other participants receive your text and may forward it. Avoid sending sensitive information.',
     'destination-room': 'LLM Network room: Your text goes to another participant who provides the model in the room. They may forward it to an AI provider of their choice, which may be outside your country.',
     'destination-room-guidance': 'TikChoco does not relay or store your input or manage room providers. Avoid sending confidential or personal information, or use a room you trust or your own API.',
     'destination-room-stop': 'Stop only stops waiting for the result on this device. The provider may continue processing the request.',
@@ -31,6 +32,7 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': 'This provider has no STT endpoint configured.',
   },
   ja: {
+    'destination-room-summary': '共有ルームでは、文章が他の参加者に届き、転送されることがあります。機密情報や個人情報は送信しないでください。',
     'destination-room': 'LLM Network のルーム経由では、入力した文章がルームでモデルを提供するほかの利用者に届きます。その提供者が選んだ AI 事業者（国外の場合もあります）に転送されることがあります。',
     'destination-room-guidance': 'TikChoco は入力を中継・保存せず、ルームの提供者を管理していません。機密情報や個人情報の送信は避けるか、信頼できるルームや自分の API を使ってください。',
     'destination-room-stop': '停止すると、この端末で結果を待つのをやめます。提供者側では処理が続くことがあります。',
@@ -58,6 +60,7 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': 'この provider は STT エンドポイントが未設定です。',
   },
   'zh-CN': {
+    'destination-room-summary': '共享房间的其他参与者会收到你的文字，并可能转发。请勿发送敏感信息。',
     'destination-room': '通过 LLM Network 房间发送时，输入的文字会发给在房间内提供模型的其他用户。对方可能将文字转发给自己选择的 AI 服务商，该服务商可能位于境外。',
     'destination-room-guidance': 'TikChoco 不转发或保存你的输入，也不管理房间内的提供者。请避免发送机密信息或个人信息，或使用你信任的房间或自己的 API。',
     'destination-room-stop': '点击停止只会让此设备停止等待结果。提供者可能会继续处理请求。',
@@ -83,6 +86,7 @@ export const settingsMessages = defineMessages({
     'network-provider-stt-missing': '此 provider 未配置 STT 端点。',
   },
   'zh-TW': {
+    'destination-room-summary': '共享房間的其他參與者會收到你的文字，並可能轉傳。請勿傳送敏感資訊。',
     'destination-room': '透過 LLM Network 房間傳送時，輸入的文字會送給在房間內提供模型的其他使用者。對方可能將文字轉送給自己選擇的 AI 服務商，該服務商可能位於境外。',
     'destination-room-guidance': 'TikChoco 不轉送或儲存你的輸入，也不管理房間內的提供者。請避免傳送機密資訊或個人資料，或使用你信任的房間或自己的 API。',
     'destination-room-stop': '按下停止只會讓這部裝置停止等待結果。提供者可能會繼續處理請求。',
