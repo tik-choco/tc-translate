@@ -11,7 +11,12 @@ import {
 
 class TestMistNode {
   static instance
-  constructor(nodeId) { TestMistNode.instance = this; this.nodeId = nodeId; this.sent = [] }
+  constructor(nodeId, config) {
+    TestMistNode.instance = this
+    this.nodeId = nodeId
+    this.config = config
+    this.sent = []
+  }
   async init() {}
   onEvent(handler) { this.handler = handler }
   joinRoom(roomId) { this.roomId = roomId }
@@ -40,7 +45,7 @@ const { createAgentTransport } = await import('../src/lib/agent-tools/transport.
 const { NODE_ID_STORAGE_KEY } = await import('../src/lib/network.ts')
 hooks.deregister()
 
-test('shared node routes peer events for its room and ignores AOI events', async () => {
+test('shared node uses nostr_auto and routes peer events only for its room', async () => {
   const received = []
   const network = new Network({
     nodeId: getPersistentNodeId(NODE_ID_STORAGE_KEY),
@@ -52,6 +57,7 @@ test('shared node routes peer events for its room and ignores AOI events', async
   })
   await network.join('room')
   const node = TestMistNode.instance
+  assert.equal(node.config.signaling.mode, 'nostr_auto')
   assert.equal(node.roomId, 'room')
   const bytes = text => new TextEncoder().encode(text)
   node.handler(EVENT_PEER_CONNECTED, 'peer', bytes('joined'), 'room')
