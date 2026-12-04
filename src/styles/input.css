@@ -341,7 +341,6 @@ textarea {
   font-size: 12px;
   line-height: 1;
   pointer-events: none;
-  opacity: 0.72;
 }
 
 .image-input-hint {
@@ -675,7 +674,6 @@ textarea {
   font-size: 10px;
   line-height: 1;
   white-space: nowrap;
-  opacity: 0.72;
   pointer-events: none;
 }
 

@@ -6,6 +6,7 @@ import { test } from 'node:test'
 const AA = 4.5
 
 const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+const inputCss = readFileSync(new URL('../src/styles/input.css', import.meta.url), 'utf8')
 
 function tokens(selector) {
   const start = css.indexOf(`${selector} {`)
@@ -26,11 +27,12 @@ function parse(color) {
 }
 
 /** Resolves a token to an opaque RGB triple, compositing translucent tokens over `under`. */
-function solid(theme, name, under = 'surface') {
+function solid(theme, name, under = 'surface', opacity = 1) {
   const { rgb, alpha } = parse(theme[name])
-  if (alpha === 1) return rgb
+  const effectiveAlpha = alpha * opacity
+  if (effectiveAlpha === 1) return rgb
   const base = solid(theme, under)
-  return rgb.map((c, i) => c * alpha + base[i] * (1 - alpha))
+  return rgb.map((c, i) => c * effectiveAlpha + base[i] * (1 - effectiveAlpha))
 }
 
 function luminance(rgb) {
@@ -74,5 +76,21 @@ for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
       .filter(({ value }) => value < AA)
       .map(({ fg, bg, value }) => `--${fg} on --${bg}: ${value.toFixed(2)}:1`)
     assert.deepEqual(failures, [])
+  })
+
+  test(`${themeName} input hints meet WCAG AA contrast at their styled opacity`, () => {
+    for (const [selector, background] of [
+      ['.character-count', 'surface'],
+      ['.submit-row .shortcut-hint', 'page'],
+    ]) {
+      const start = inputCss.indexOf(`\n${selector} {`)
+      assert.notEqual(start, -1, `${selector} rule missing`)
+      const rule = inputCss.slice(start, inputCss.indexOf('\n}', start))
+      const foreground = rule.match(/\bcolor:\s*var\(--([\w-]+)\);/)?.[1]
+      assert.ok(foreground, `${selector} text color token missing`)
+      const opacity = Number(rule.match(/\bopacity:\s*([^;]+);/)?.[1] ?? 1)
+      const value = ratio(solid(theme, foreground, background, opacity), solid(theme, background))
+      assert.ok(value >= AA, `${selector} contrast is ${value.toFixed(2)}:1`)
+    }
   })
 }
