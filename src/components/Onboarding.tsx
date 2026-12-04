@@ -6,7 +6,7 @@
 
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { TranslationSample } from './TranslationSample'
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   ArrowLeft,
   ArrowRight,
@@ -124,16 +124,19 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
       : { baseUrl: '', apiKey: '', model: '' }
   })
   const [test, setTest] = useState<TestState>({ phase: 'idle' })
+  const testVersion = useRef(0)
   const filled = Boolean(llm.baseUrl.trim() && llm.model.trim())
 
   function update(patch: Partial<LlmDraft>): void {
+    // Editing the draft also invalidates any pending test.
+    testVersion.current += 1
     setLlm((prev) => ({ ...prev, ...patch }))
-    // Edited values invalidate a previous test result.
     setTest({ phase: 'idle' })
   }
 
   async function runTest(): Promise<void> {
     if (test.phase === 'busy') return
+    const version = ++testVersion.current
     setTest({ phase: 'busy' })
     try {
       await requestChatCompletion({
@@ -141,8 +144,9 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
         messages: [{ role: 'user', content: 'Connection test. Reply with just "OK".' }],
         signal: AbortSignal.timeout(60_000),
       })
-      setTest({ phase: 'ok' })
+      if (version === testVersion.current) setTest({ phase: 'ok' })
     } catch (error) {
+      if (version !== testVersion.current) return
       const messages = getUiLanguage() === 'ja' ? MESSAGES_JA : MESSAGES_EN
       setTest({ phase: 'error', message: formatMistaiError(error, messages, ''), hint: connectionTestHint(error) })
     }
