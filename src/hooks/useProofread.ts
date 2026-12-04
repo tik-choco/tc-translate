@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import { writeClipboard } from '../lib/format'
 import { localizeNetworkError } from '../lib/network'
@@ -18,6 +18,8 @@ export function useProofread({ settings, sourceText, nativeLanguage, onDone }: U
   const [proofreadError, setProofreadError] = useState('')
   const [copiedProofread, setCopiedProofread] = useState(false)
 
+  const proofreadGeneration = useRef(0)
+
   const canProofread = useMemo(
     () =>
       Boolean(
@@ -28,6 +30,7 @@ export function useProofread({ settings, sourceText, nativeLanguage, onDone }: U
   )
 
   function resetProofread(): void {
+    proofreadGeneration.current += 1
     setProofreadStatus('idle')
     setProofreadResult(null)
     setProofreadError('')
@@ -36,6 +39,8 @@ export function useProofread({ settings, sourceText, nativeLanguage, onDone }: U
 
   async function handleProofread(): Promise<void> {
     if (!canProofread || proofreadStatus === 'loading') return
+
+    const generation = ++proofreadGeneration.current
 
     setProofreadStatus('loading')
     setProofreadError('')
@@ -47,16 +52,19 @@ export function useProofread({ settings, sourceText, nativeLanguage, onDone }: U
         sourceText,
         nativeLanguage,
       })
+      if (proofreadGeneration.current !== generation) return
       setProofreadResult(nextResult)
       setProofreadStatus('done')
       onDone?.(sourceText, nextResult)
     } catch (proofreadError) {
+      if (proofreadGeneration.current !== generation) return
       setProofreadError(localizeNetworkError(proofreadError, 'Proofread failed.'))
       setProofreadStatus('error')
     }
   }
 
   function restoreProofread(result: ProofreadResult): void {
+    proofreadGeneration.current += 1
     setProofreadResult(result)
     setProofreadStatus('done')
     setProofreadError('')
