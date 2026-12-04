@@ -137,7 +137,9 @@ export const HistoryPanel = memo(function HistoryPanel({ history, onSelect, onDe
           </button>
         </div>
       ) : (
-        <p class="history-empty">{t('history-empty')}</p>
+        <p class="history-empty">
+          {t('history-empty-storage')} {t('history-empty-next-step')}
+        </p>
       )}
     </aside>
   )
