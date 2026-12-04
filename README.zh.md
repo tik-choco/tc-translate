@@ -15,6 +15,8 @@ npm run dev
 
 ## Usage
 
+无需配置翻译引擎，即可[查看离线翻译示例](https://tik-choco.github.io/tc-translate/?sample=1)。
+
 选择目标语言，粘贴文本，然后开始翻译。也可以按 Ctrl + Enter 开始翻译。点击图片按钮或直接将图片粘贴到输入框，即可使用视觉模型识别并翻译图片中的文字。应用会在一次请求中生成多种语气的译文。点击结果面板中的「回译」，可以将译文翻回源语言，检查原意是否发生变化。
 
 - 在[回复](https://tik-choco.github.io/tc-translate/#reply)标签页中，可以翻译收到的消息，并用对方的语言撰写回复。

@@ -15,15 +15,13 @@ function usageSection(markdown) {
 }
 
 for (const file of readmes) {
-  test(`${file} links each tool to its tab`, () => {
+  test(`${file} links to the offline sample and each tool tab`, () => {
     const usage = usageSection(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'))
-    const hashes = [...usage.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)]
+    const links = [...usage.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)]
       .map(([, url]) => url)
       .filter((url) => url.startsWith(appUrl))
-      .map((url) => new URL(url).hash)
 
-    assert.deepEqual(hashes, linkedTools.map((id) => `#${id}`))
-    for (const hash of hashes) assert.equal(tabIdFromHash(hash), hash.slice(1))
+    assert.deepEqual(links, [`${appUrl}?sample=1`, ...linkedTools.map((id) => `${appUrl}#${id}`)])
   })
 }
 

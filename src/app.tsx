@@ -14,6 +14,7 @@ import { useAgentTools } from './hooks/useAgentTools'
 import { TabBar, type TabDefinition } from './components/TabBar'
 import { TranslationDestinationNotice } from './components/TranslationDestinationNotice'
 import { TranslatorPanel } from './components/TranslatorPanel'
+import { TranslationSample } from './components/TranslationSample'
 import { useTheme } from './hooks/useTheme'
 import { useTranslator } from './hooks/useTranslator'
 import {
@@ -40,6 +41,9 @@ export function App() {
   const agent = useAgentTools(t.settings, t.providerNeedsSetup)
   const { theme, toggleTheme } = useTheme()
   const [activeTab, setActiveTabState] = useState(() => currentTabId())
+  const [showSample, setShowSample] = useState(() =>
+    activeTab === 'translate' && new URLSearchParams(window.location.search).get('sample') === '1',
+  )
   const destinations = t.settings.visionTarget && activeTab === 'translate'
     ? [t.settings.baseUrl, t.settings.visionTarget.baseUrl]
     : [t.settings.baseUrl]
@@ -343,7 +347,21 @@ export function App() {
         />
       ) : null}
 
-      {t.showOnboarding ? (
+      {showSample ? (
+        <div class="ob-overlay">
+          <div class="ob-card" role="dialog" aria-modal="true" aria-label={msg('translator-sample-label')}>
+            <div class="ob-body">
+              <TranslationSample open />
+            </div>
+            <footer class="ob-footer">
+              <button class="ob-btn ob-btn-accent" type="button" onClick={() => {
+                setShowSample(false)
+                t.closeOnboarding()
+              }}>{msg('ob-finish')}</button>
+            </footer>
+          </div>
+        </div>
+      ) : t.showOnboarding ? (
         <Onboarding
           nativeLanguage={t.nativeLanguage}
           onNativeLanguageChange={t.updateNativeLanguage}

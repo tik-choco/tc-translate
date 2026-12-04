@@ -9,9 +9,9 @@ const sampleVariants = [
   { tone: 'Business', text: 'I would appreciate it if you could send me the file by tomorrow.' },
 ]
 
-export function TranslationSample() {
+export function TranslationSample({ open }: { open?: boolean }) {
   return (
-    <details class="translation-sample">
+    <details class="translation-sample" open={open}>
       <summary>{t('translator-sample-label')}</summary>
       <div class="selected-history">
         <span>{t('translator-sample-source')} · {languageDisplayName('Japanese')}</span>

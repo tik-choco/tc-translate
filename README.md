@@ -18,6 +18,8 @@ The mistlib engine and JS wrapper come from npm (`@tik-choco/mistlib` and
 
 ## Usage
 
+[View an offline sample translation](https://tik-choco.github.io/tc-translate/?sample=1) without setting up a translation engine.
+
 Choose a target language, paste text, then translate. `Ctrl + Enter` also
 starts translation. Use the image button or paste an image into the input to
 read visible text with a vision model and translate it. The app generates
