@@ -6,13 +6,14 @@ import { t } from '../i18n'
 import { languageDisplayName, toneDisplayName } from '../lib/language'
 
 const sampleVariants = [
-  { tone: 'Casual', text: 'Can you send me the file by tomorrow?' },
-  { tone: 'Business', text: 'I would appreciate it if you could send me the file by tomorrow.' },
+  { tone: 'Casual', text: 'Can you send me the file by tomorrow?', backTranslation: '明日までにファイルを送ってくれますか？' },
+  { tone: 'Business', text: 'I would appreciate it if you could send me the file by tomorrow.', backTranslation: '明日までにファイルをお送りいただけると幸いです。' },
 ]
 
 export function TranslationSample({ open }: { open?: boolean }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const { tone, text } = sampleVariants[selectedIndex]
+  const [showBackTranslation, setShowBackTranslation] = useState(false)
+  const { tone, text, backTranslation } = sampleVariants[selectedIndex]
 
   return (
     <details class="translation-sample" open={open}>
@@ -40,6 +41,23 @@ export function TranslationSample({ open }: { open?: boolean }) {
           <header><span>{languageDisplayName('English')} · {toneDisplayName(tone)}</span></header>
           <div class="tone-body"><pre lang="en">{text}</pre></div>
         </article>
+      </div>
+      <button
+        class="ob-btn"
+        type="button"
+        aria-expanded={showBackTranslation}
+        onClick={() => setShowBackTranslation(!showBackTranslation)}
+      >
+        {t('translator-back-translate')}
+      </button>
+      <div aria-live="polite">
+        {showBackTranslation && (
+          <div class="selected-history">
+            <span>{languageDisplayName('Japanese')}</span>
+            <strong lang="ja">{backTranslation}</strong>
+            <p class="ob-text-subtle">{t('translator-sample-back-translation-help')}</p>
+          </div>
+        )}
       </div>
     </details>
   )
