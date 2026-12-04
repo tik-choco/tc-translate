@@ -34,9 +34,14 @@ test('empty history explains local storage and how to translate first', async (t
     createElementNS: (_namespace, tagName) => new Element(tagName),
     createTextNode: (textContent) => ({ textContent }),
   }
-  const container = new Element('div')
-  render(h(HistoryPanel, { history: [], sentId: '' }), container)
+  for (const [providerNeedsSetup, instruction] of [
+    [true, 'Select “Open Settings” to set up a translation engine first.'],
+    [false, 'Enter text and select “Translate” to get started.'],
+  ]) {
+    const container = new Element('div')
+    render(h(HistoryPanel, { history: [], providerNeedsSetup, sentId: '' }), container)
 
-  const hint = container.childNodes[0].childNodes.find((child) => child.attributes.class === 'history-empty')
-  assert.equal(hint.textContent, 'Your translations are saved on this device. To get started, enter text and press Ctrl+Enter to translate.')
+    const hint = container.childNodes[0].childNodes.find((child) => child.attributes.class === 'history-empty')
+    assert.equal(hint.textContent, `Your translations are saved on this device. ${instruction}`)
+  }
 })

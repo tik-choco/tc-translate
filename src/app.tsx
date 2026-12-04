@@ -325,6 +325,7 @@ export function App() {
 
         <HistoryPanel
           history={t.history}
+          providerNeedsSetup={t.providerNeedsSetup}
           onSelect={t.restoreHistoryItem}
           onDelete={t.deleteHistoryItem}
           onClear={t.clearHistory}

@@ -14,6 +14,7 @@ const historyDateFormat = new Intl.DateTimeFormat(undefined, {
 
 type HistoryPanelProps = {
   history: TranslationHistoryItem[]
+  providerNeedsSetup: boolean
   onSelect: (item: TranslationHistoryItem) => void
   onDelete: (id: string) => void
   onClear: () => void
@@ -41,7 +42,7 @@ function kindLabel(kind: HistoryKind) {
   return t('history-kind-translate')
 }
 
-export const HistoryPanel = memo(function HistoryPanel({ history, onSelect, onDelete, onClear, onSend, sentId }: HistoryPanelProps) {
+export const HistoryPanel = memo(function HistoryPanel({ history, providerNeedsSetup, onSelect, onDelete, onClear, onSend, sentId }: HistoryPanelProps) {
   const [filter, setFilter] = useState<HistoryFilter>('all')
 
   const distinctKinds = useMemo(() => new Set(history.map((item) => item.kind)), [history])
@@ -138,7 +139,10 @@ export const HistoryPanel = memo(function HistoryPanel({ history, onSelect, onDe
         </div>
       ) : (
         <p class="history-empty">
-          {t('history-empty-storage')} {t('history-empty-next-step')}
+          {t('history-empty-storage')}{' '}
+          {providerNeedsSetup
+            ? t('history-empty-setup', { button: t('setup-guide-button') })
+            : t('history-empty-next-step', { button: t('translator-translate') })}
         </p>
       )}
     </aside>
