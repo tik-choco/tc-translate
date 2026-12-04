@@ -17,6 +17,10 @@ export function ProviderSetupGuide({ onOpenSettings }: ProviderSetupGuideProps) 
       </span>
       <strong>{t('setup-guide-title')}</strong>
       <p>{t('setup-guide-body')}</p>
+      <ul class="setup-guide-options">
+        <li>{t('setup-guide-option-api')}</li>
+        <li>{t('setup-guide-option-room')}</li>
+      </ul>
       <button type="button" class="primary-button" onClick={onOpenSettings}>
         <Settings size={16} />
         {t('setup-guide-button')}

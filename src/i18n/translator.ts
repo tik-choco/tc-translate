@@ -85,8 +85,11 @@ export const translatorMessages = defineMessages({
     'translator-recent-label': 'Recent',
     'translator-no-language-match': 'No matching language',
     'setup-guide-title': 'Set up a translation engine to get started',
-    'setup-guide-body':
-      'Add an API endpoint and model, or join an LLM Network room, in Settings before translating or proofreading.',
+    'setup-guide-body': 'Before translating or proofreading, choose one option in Settings:',
+    'setup-guide-option-api':
+      'Have an API endpoint? Enter its base URL and model. An API key is optional for local LLMs.',
+    'setup-guide-option-room':
+      'No API key? Join a shared LLM Network room, where another participant provides the model.',
     'setup-guide-button': 'Open Settings',
     'translator-sample-label': 'View sample translation',
     'translator-sample-source': 'Source',
@@ -244,8 +247,11 @@ export const translatorMessages = defineMessages({
     'translator-recent-label': 'よく使う',
     'translator-no-language-match': '該当する言語がありません',
     'setup-guide-title': '翻訳エンジンを設定して始めましょう',
-    'setup-guide-body':
-      '翻訳・校正を行う前に、設定画面で API のエンドポイントとモデルを追加するか、LLM Network のルームに参加してください。',
+    'setup-guide-body': '翻訳・校正を行う前に、設定画面で次のどちらかを選んでください。',
+    'setup-guide-option-api':
+      'API エンドポイントをお持ちの場合：ベース URL とモデルを入力します。ローカル LLM なら API キーは不要です。',
+    'setup-guide-option-room':
+      'API キーがない場合：共有の LLM Network ルームに参加すると、ルーム内のほかの参加者が提供するモデルで翻訳できます。',
     'setup-guide-button': '設定を開く',
     'translator-sample-label': '翻訳サンプルを見る',
     'translator-sample-source': '原文',
@@ -402,7 +408,9 @@ export const translatorMessages = defineMessages({
     'translator-recent-label': '最近使用',
     'translator-no-language-match': '没有匹配的语言',
     'setup-guide-title': '设置翻译引擎以开始使用',
-    'setup-guide-body': '在开始翻译或校对之前，请在设置中添加 API 端点和模型，或加入一个 LLM Network 房间。',
+    'setup-guide-body': '在开始翻译或校对之前，请在设置中选择以下任一方式：',
+    'setup-guide-option-api': '已有 API 端点？输入其基础 URL 和模型。使用本地 LLM 时无需 API 密钥。',
+    'setup-guide-option-room': '没有 API 密钥？加入共享的 LLM Network 房间，由房间内的其他参与者提供模型。',
     'setup-guide-button': '打开设置',
     'translator-sample-label': '查看翻译示例',
     'translator-sample-source': '原文',
@@ -559,7 +567,9 @@ export const translatorMessages = defineMessages({
     'translator-recent-label': '最近使用',
     'translator-no-language-match': '沒有符合的語言',
     'setup-guide-title': '設定翻譯引擎以開始使用',
-    'setup-guide-body': '在開始翻譯或校對之前，請在設定中新增 API 端點與模型，或加入一個 LLM Network 房間。',
+    'setup-guide-body': '在開始翻譯或校對之前，請在設定中選擇以下任一方式：',
+    'setup-guide-option-api': '已有 API 端點？輸入其基礎 URL 與模型。使用本機 LLM 時無需 API 金鑰。',
+    'setup-guide-option-room': '沒有 API 金鑰？加入共享的 LLM Network 房間，由房間內的其他參與者提供模型。',
     'setup-guide-button': '開啟設定',
     'translator-sample-label': '查看翻譯範例',
     'translator-sample-source': '原文',
