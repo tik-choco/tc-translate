@@ -367,11 +367,13 @@ export function TranslatorPanel({
                 }
               }}
               placeholder={placeholder}
+              aria-label={t('translator-source-label')}
             />
             <input
               ref={fileInputRef}
               class="file-input"
               type="file"
+              aria-label={t('translator-add-file')}
               accept="image/*,application/pdf,audio/*"
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0]

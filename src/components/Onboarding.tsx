@@ -91,6 +91,7 @@ function ModelField({ value, baseUrl, apiKey, onChange }: { value: string; baseU
         list="ob-model-options"
         type="text"
         placeholder={t('ob-model-placeholder')}
+        aria-label={t('ob-model')}
         value={value}
         onInput={(event) => onChange(inputValue(event))}
       />

@@ -35,7 +35,7 @@ export function SettingsModal(props: SettingsModalProps) {
       <>
         <div class="ui-language-row">
           <span>{t('ob-native-language')}</span>
-          <select value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
+          <select aria-label={t('ob-native-language')} value={props.nativeLanguage} onChange={event => props.onUpdateNativeLanguage(event.currentTarget.value)}>
             {languageOptions.map(language => <option value={language}>{languageOptionLabel(language)}</option>)}
           </select>
         </div>
