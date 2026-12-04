@@ -272,10 +272,8 @@ export function useTranslator() {
       proofread.restoreProofread(item.proofread)
       setSelectedHistory(item)
       setResult(null)
-      setBackTranslation(null)
-      setBackTranslationStatus('idle')
+      resetBackTranslation()
       setStatus('idle')
-      setError('')
       setCopiedTone('')
       return
     }
@@ -289,10 +287,8 @@ export function useTranslator() {
       explain.restoreExplain(item.explanation)
       setSelectedHistory(item)
       setResult(null)
-      setBackTranslation(null)
-      setBackTranslationStatus('idle')
+      resetBackTranslation()
       setStatus('idle')
-      setError('')
       setCopiedTone('')
       return
     }
@@ -306,10 +302,8 @@ export function useTranslator() {
       example.restoreExample(item.example)
       setSelectedHistory(item)
       setResult(null)
-      setBackTranslation(null)
-      setBackTranslationStatus('idle')
+      resetBackTranslation()
       setStatus('idle')
-      setError('')
       setCopiedTone('')
       return
     }
@@ -326,10 +320,8 @@ export function useTranslator() {
       sourceText: item.sourceText,
       nuance: item.nuance,
     })
-    setBackTranslation(null)
-    setBackTranslationStatus('idle')
+    resetBackTranslation()
     setStatus('done')
-    setError('')
     setCopiedTone('')
   }
 
@@ -337,8 +329,7 @@ export function useTranslator() {
     if (!file) return
 
     setSelectedHistory(null)
-    setBackTranslation(null)
-    setBackTranslationStatus('idle')
+    resetBackTranslation()
     setError('')
     await imageImport.handleImageFile(file)
   }
@@ -357,8 +348,6 @@ export function useTranslator() {
     cancelTranslate()
     setResult(null)
     setStreamingTranslations([])
-    setBackTranslation(null)
-    setBackTranslationStatus('idle')
     setError('')
     proofread.resetProofread()
     explain.resetExplain()
@@ -409,7 +398,7 @@ export function useTranslator() {
     void refreshProviderModels(providerId, { force: true })
   }
 
-  const { handleTranslate, handleCheckBackTranslation, copyTranslation, cancelTranslate, translatingViaRoom } = useTranslationActions({
+  const { handleTranslate, handleCheckBackTranslation, copyTranslation, cancelTranslate, resetBackTranslation, translatingViaRoom } = useTranslationActions({
     settings,
     sourceText,
     targetLanguage,

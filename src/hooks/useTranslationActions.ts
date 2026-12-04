@@ -75,9 +75,14 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
 
   const [translatingViaRoom, setTranslatingViaRoom] = useState(false)
   const translateAbortRef = useRef<AbortController | null>(null)
-  // Bumped to drop a back-translation check whose result arrives after the
-  // input was cleared (or a newer check started).
+  // Bumped whenever the current check is cleared or a new one starts.
   const backCheckGenerationRef = useRef(0)
+
+  function resetBackTranslation(): void {
+    backCheckGenerationRef.current += 1
+    setBackTranslation(null)
+    setBackTranslationStatus('idle')
+  }
 
   // `textOverride` lets a caller translate text it just set (e.g. pasted from
   // the clipboard) before the sourceText state update has propagated. The
@@ -93,8 +98,7 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
 
     setTranslatingViaRoom(isNetworkProviderBaseUrl(settings.baseUrl))
     setStatus('loading')
-    setBackTranslation(null)
-    setBackTranslationStatus('idle')
+    resetBackTranslation()
     setError('')
     setCopiedTone('')
     setSelectedHistory(null)
@@ -140,6 +144,10 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
         notes: nextResult.notes,
         nuance: activeNuance,
       }
+      // History can be opened while the translation is still loading.
+      resetBackTranslation()
+      setSelectedHistory(null)
+      setError('')
       setResult(nextResult)
       updateHistory([historyItem, ...history])
       setStatus('done')
@@ -163,7 +171,7 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
 
   function cancelTranslate(): void {
     translateAbortRef.current?.abort()
-    backCheckGenerationRef.current += 1
+    resetBackTranslation()
   }
 
   async function handleCheckBackTranslation(): Promise<void> {
@@ -220,5 +228,6 @@ export function useTranslationActions(params: UseTranslationActionsParams) {
     handleCheckBackTranslation: useStableCallback(handleCheckBackTranslation),
     copyTranslation: useStableCallback(copyTranslation),
     cancelTranslate: useStableCallback(cancelTranslate),
+    resetBackTranslation: useStableCallback(resetBackTranslation),
   }
 }
