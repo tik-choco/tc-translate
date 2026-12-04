@@ -7,6 +7,7 @@ class Element {
   childNodes = []
   attributes = {}
   listeners = {}
+  oncancel = null
   onclick = null
 
   constructor(tagName) {
@@ -31,6 +32,10 @@ class Element {
 
   click() {
     this.listeners.click.call(this, { type: 'click' })
+  }
+
+  showModal() {
+    this.open = true
   }
 
   insertBefore(child, reference) {
@@ -73,15 +78,19 @@ test('the welcome step offers the offline sample translation next to the languag
     createTextNode: (data) => ({ data, get textContent() { return this.data } }),
   }
   const container = new Element('div')
+  const closedSteps = []
   render(h(Onboarding, {
     nativeLanguage: 'Japanese',
     onNativeLanguageChange: () => {},
     settings: { providers: [] },
     onApplyConnection: () => {},
-    onClose: () => {},
+    onClose: (step) => closedSteps.push(step),
+    returnFocus: { current: null },
   }), container)
 
   const body = findAll(container, (node) => node.attributes?.class === 'ob-body')[0]
+  const dialog = findAll(container, (node) => node.tagName === 'dialog')[0]
+  assert.equal(dialog?.open, true, 'setup opens as a modal')
   const select = findAll(body, (node) => node.tagName === 'select')[0]
   const sample = findAll(body, (node) => node.tagName === 'details')[0]
   assert.ok(select, 'the language choice is still on the welcome step')
@@ -107,4 +116,17 @@ test('the welcome step offers the offline sample translation next to the languag
   assert.match(sample.textContent, /明日までにファイルをお送りいただけると幸いです。/)
   assert.doesNotMatch(sample.textContent, /明日までにファイルを送ってくれますか？/)
   assert.equal(body.childNodes.indexOf(sample), body.childNodes.length - 1)
+
+  const footer = findAll(dialog, (node) => node.tagName === 'footer')[0]
+  const findAdvance = () => findAll(footer, (node) => node.attributes?.class === 'ob-btn ob-btn-accent')[0]
+  const advance = findAdvance()
+  act(() => advance.click())
+  assert.equal(findAdvance(), advance, 'advancing keeps the same focusable button')
+  let canceled = false
+  act(() => dialog.listeners.cancel.call(dialog, {
+    type: 'cancel',
+    preventDefault: () => { canceled = true },
+  }))
+  assert.equal(canceled, true, 'cancel uses the setup dismissal path')
+  assert.deepEqual(closedSteps, [1], 'dismissal passes the current step for resuming')
 })

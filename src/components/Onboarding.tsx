@@ -6,6 +6,7 @@
 
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
 import { TranslationSample } from './TranslationSample'
+import { SetupDialog } from './SetupDialog'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   ArrowLeft,
@@ -31,7 +32,6 @@ import { requestChatCompletion } from '../lib/llm'
 import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
 import type { OnboardingStep } from '../lib/storage'
 import type { ProviderSettings } from '../types'
-import '../styles/onboarding.css'
 
 const STEP_COUNT = 3
 
@@ -51,6 +51,7 @@ type OnboardingProps = {
   onApplyConnection: (draft: LlmDraft) => void
   initialStep?: OnboardingStep
   onClose: (step: OnboardingStep | null) => void
+  returnFocus: { current: HTMLButtonElement | null }
 }
 
 function connectionTestHint(error: unknown): TestHint {
@@ -115,8 +116,9 @@ function ModelField({ value, baseUrl, apiKey, onChange }: { value: string; baseU
   )
 }
 
-export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, initialStep = 0, onClose }: OnboardingProps) {
+export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, initialStep = 0, onClose, returnFocus }: OnboardingProps) {
   const [step, setStep] = useState<OnboardingStep>(initialStep)
+  const advanceButton = useRef<HTMLButtonElement>(null)
   const [llm, setLlm] = useState<LlmDraft>(() => {
     const provider = settings.providers.find(p => p.id === settings.defaultModel?.providerId)
     return provider && provider.enabled !== false && settings.defaultModel && !isNetworkProviderBaseUrl(provider.baseUrl)
@@ -152,11 +154,21 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
     }
   }
 
-  function next(): void {
+  function advance(): void {
+    if (step === 0) {
+      setStep(1)
+      return
+    }
+    if (step === 2) {
+      onClose(null)
+      return
+    }
     // Leaving the fields blank keeps the current settings untouched.
     if (filled) onApplyConnection(llm)
     setStep(2)
   }
+
+  const advanceLabel = ['ob-start', filled ? 'ob-save-next' : 'ob-skip', 'ob-finish'][step]
 
   const features = [
     { icon: Languages, name: 'ob-feature-translate' },
@@ -168,8 +180,8 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
   ]
 
   return (
-    <div class="ob-overlay">
-      <div class="ob-card" role="dialog" aria-modal="true" aria-label={t('ob-label')}>
+    <SetupDialog label={t('ob-label')} onDismiss={() => onClose(step)} returnFocus={returnFocus}>
+      <div class="ob-card">
         <button class="ob-close" type="button" onClick={() => onClose(step)} title={t('close-settings')} aria-label={t('close-settings')}>
           <X size={18} />
         </button>
@@ -282,32 +294,22 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
           </div>
           <div class="ob-footer-actions">
             {step > 0 ? (
-              <button class="ob-btn" type="button" onClick={() => setStep(step === 2 ? 1 : 0)}>
+              <button class="ob-btn" type="button" onClick={() => {
+                if (step === 1) advanceButton.current?.focus()
+                setStep(step === 2 ? 1 : 0)
+              }}>
                 <ArrowLeft size={15} />
                 {t('ob-back')}
               </button>
             ) : null}
-            {step === 0 ? (
-              <button class="ob-btn ob-btn-accent" type="button" onClick={() => setStep(1)}>
-                {t('ob-start')}
-                <ArrowRight size={15} />
-              </button>
-            ) : null}
-            {step === 1 ? (
-              <button class="ob-btn ob-btn-accent" type="button" onClick={next}>
-                {filled ? t('ob-save-next') : t('ob-skip')}
-                <ArrowRight size={15} />
-              </button>
-            ) : null}
-            {step === 2 ? (
-              <button class="ob-btn ob-btn-accent" type="button" onClick={() => onClose(null)}>
-                <Check size={15} />
-                {t('ob-finish')}
-              </button>
-            ) : null}
+            <button ref={advanceButton} class="ob-btn ob-btn-accent" type="button" onClick={advance}>
+              {step === 2 ? <Check size={15} /> : null}
+              {t(advanceLabel)}
+              {step < 2 ? <ArrowRight size={15} /> : null}
+            </button>
           </div>
         </footer>
       </div>
-    </div>
+    </SetupDialog>
   )
 }

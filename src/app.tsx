@@ -8,6 +8,7 @@ import { LazyPanel } from './components/LazyPanel'
 import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
 import { NetworkConsumerIndicator } from './components/NetworkStatusPanel'
 import { Onboarding } from './components/Onboarding'
+import { SetupDialog } from './components/SetupDialog'
 import { SettingsModal } from './components/SettingsModal'
 import { AgentApprovalDialog } from './components/AgentToolsSettings'
 import { useAgentTools } from './hooks/useAgentTools'
@@ -44,6 +45,8 @@ export function App() {
   const [showSample, setShowSample] = useState(() =>
     activeTab === 'translate' && new URLSearchParams(window.location.search).get('sample') === '1',
   )
+  const showSetupDialog = showSample || t.onboardingStep !== null
+  const settingsButton = useRef<HTMLButtonElement>(null)
   const destinations = t.settings.visionTarget && activeTab === 'translate'
     ? [t.settings.baseUrl, t.settings.visionTarget.baseUrl]
     : [t.settings.baseUrl]
@@ -98,7 +101,7 @@ export function App() {
   const pasteAndTranslateRef = useRef(t.runPasteAndTranslate)
   pasteAndTranslateRef.current = t.runPasteAndTranslate
   useEffect(() => {
-    if (activeTab !== 'translate') return
+    if (activeTab !== 'translate' || showSetupDialog) return
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.key !== 'Enter' || !event.shiftKey || !(event.ctrlKey || event.metaKey) || event.repeat) return
       event.preventDefault()
@@ -106,7 +109,7 @@ export function App() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeTab])
+  }, [activeTab, showSetupDialog])
 
   useEffect(() => subscribeUiMessages(() => setMessagesVersion((version) => version + 1)), [])
 
@@ -139,6 +142,11 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [messagesVersion],
   )
+
+  function closeSample(): void {
+    setShowSample(false)
+    t.closeOnboarding()
+  }
 
   return (
     <main class="workspace">
@@ -194,6 +202,7 @@ export function App() {
             {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           <button
+            ref={settingsButton}
             type="button"
             class="icon-button"
             onClick={() => t.openSettings()}
@@ -351,19 +360,16 @@ export function App() {
       ) : null}
 
       {showSample ? (
-        <div class="ob-overlay">
-          <div class="ob-card" role="dialog" aria-modal="true" aria-label={msg('translator-sample-label')}>
+        <SetupDialog label={msg('translator-sample-label')} onDismiss={closeSample} returnFocus={settingsButton}>
+          <div class="ob-card">
             <div class="ob-body">
               <TranslationSample open />
             </div>
             <footer class="ob-footer">
-              <button class="ob-btn ob-btn-accent" type="button" onClick={() => {
-                setShowSample(false)
-                t.closeOnboarding()
-              }}>{msg('ob-finish')}</button>
+              <button class="ob-btn ob-btn-accent" type="button" onClick={closeSample}>{msg('ob-finish')}</button>
             </footer>
           </div>
-        </div>
+        </SetupDialog>
       ) : t.onboardingStep !== null ? (
         <Onboarding
           initialStep={t.onboardingStep}
@@ -372,6 +378,7 @@ export function App() {
           settings={t.settings}
           onApplyConnection={t.applyQuickConnection}
           onClose={t.closeOnboarding}
+          returnFocus={settingsButton}
         />
       ) : null}
       {agent.approval && <AgentApprovalDialog approval={agent.approval} />}

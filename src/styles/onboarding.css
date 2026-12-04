@@ -3,26 +3,26 @@
    it follows light/dark automatically. */
 
 .ob-overlay {
-  position: fixed;
-  inset: 0;
+  width: min(600px, calc(100% - 40px));
+  max-height: min(90vh, 720px);
+  padding: 0;
+  border: none;
+  overflow: visible;
+  color: inherit;
+  background: transparent;
+}
+
+.ob-overlay::backdrop {
   background: rgba(8, 12, 20, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  z-index: 30;
   animation: ob-overlay-in var(--dur-med) var(--ease-out);
 }
 
 .ob-card {
   position: relative;
-  width: 100%;
-  max-width: 600px;
-  max-height: min(90vh, 720px);
+  max-height: inherit;
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: none;
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-3);
   overflow: hidden;
