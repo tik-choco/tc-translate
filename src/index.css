@@ -24,21 +24,24 @@
   /* Text */
   --text: #263244;
   --text-strong: #0f172a;
-  --text-muted: #64748b;
-  --text-subtle: #94a3b8;
+  /* Muted/subtle text stays >= 4.5:1 on --page, --surface and --surface-2
+     (WCAG AA, checked by tests/theme-contrast.test.mjs). */
+  --text-muted: #566479;
+  --text-subtle: #5c6b80;
   --on-primary: #ffffff;
 
-  /* Brand accent (teal) — unifies the app on one accent */
-  --primary: #0d9488;
-  --primary-hover: #0b8177;
-  --primary-active: #0a726a;
-  --primary-soft: rgba(13, 148, 136, 0.1);
-  --primary-soft-strong: rgba(13, 148, 136, 0.16);
-  --primary-border: rgba(13, 148, 136, 0.34);
+  /* Brand accent (teal) — unifies the app on one accent. Dark enough that
+     white button labels and teal text on --primary-soft reach 4.5:1. */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-active: #134e4a;
+  --primary-soft: rgba(15, 118, 110, 0.1);
+  --primary-soft-strong: rgba(15, 118, 110, 0.16);
+  --primary-border: rgba(15, 118, 110, 0.34);
 
   /* Focus ring (kept teal to match the accent) */
-  --focus: #0d9488;
-  --focus-ring: rgba(13, 148, 136, 0.2);
+  --focus: #0f766e;
+  --focus-ring: rgba(15, 118, 110, 0.2);
 
   /* Status */
   --danger: #dc2626;
@@ -103,7 +106,7 @@
   --text: #dfe3ea;
   --text-strong: #f4f7fb;
   --text-muted: #9aa1ad;
-  --text-subtle: #6b7280;
+  --text-subtle: #848b98;
   --on-primary: #04201d;
 
   --primary: #2dd4bf;
