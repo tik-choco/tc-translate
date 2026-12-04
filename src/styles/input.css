@@ -344,6 +344,13 @@ textarea {
   opacity: 0.72;
 }
 
+.image-input-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* "Auto" pill + popover (AutoOptionsPicker), shared with the Reply tab. */
 .auto-options {
   position: relative;

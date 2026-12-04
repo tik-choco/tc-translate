@@ -193,6 +193,7 @@ export function TranslatorPanel({
   onOpenSettings,
 }: TranslatorPanelProps) {
   const placeholder = imageInput ? t('translator-placeholder-image') : t('translator-placeholder-default')
+  const showImageHint = !sourceText && !imageInput
   const sourceSpeechId = 'source-text'
   const canSpeakSource = speechSupported && Boolean(sourceText.trim())
   const sourceSpeechLang = useMemo(
@@ -372,6 +373,7 @@ export function TranslatorPanel({
               }}
               placeholder={placeholder}
               aria-label={t('translator-source-label')}
+              aria-describedby={showImageHint ? 'translator-image-hint' : undefined}
             />
             <input
               ref={fileInputRef}
@@ -497,6 +499,9 @@ export function TranslatorPanel({
             ) : null}
             <span class="character-count">{t('translator-char-count', { count: sourceText.length })}</span>
           </div>
+          {showImageHint ? (
+            <p class="image-input-hint" id="translator-image-hint">{t('translator-image-input-hint')}</p>
+          ) : null}
           {isRecording && liveTranscript ? (
             <p class="live-transcript" aria-live="polite">
               <Mic size={14} />
