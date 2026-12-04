@@ -98,18 +98,20 @@ export function App() {
   // Ctrl/Cmd+Shift+Enter = paste & translate, the sibling of the textarea's
   // Ctrl+Enter. Window-level so it works without focusing the input; the ref
   // keeps the listener from re-binding on every render.
-  const pasteAndTranslateRef = useRef(t.runPasteAndTranslate)
-  pasteAndTranslateRef.current = t.runPasteAndTranslate
+  const canUsePasteShortcut = activeTab === 'translate' && !showSetupDialog && !t.showSettings && !agent.approval
+  const pasteAndTranslateRef = useRef<typeof t.runPasteAndTranslate | null>(null)
+  pasteAndTranslateRef.current = canUsePasteShortcut ? t.runPasteAndTranslate : null
   useEffect(() => {
-    if (activeTab !== 'translate' || showSetupDialog) return
     function handleKeyDown(event: KeyboardEvent): void {
+      const paste = pasteAndTranslateRef.current
+      if (!paste) return
       if (event.key !== 'Enter' || !event.shiftKey || !(event.ctrlKey || event.metaKey) || event.repeat) return
       event.preventDefault()
-      void pasteAndTranslateRef.current()
+      void paste()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeTab, showSetupDialog])
+  }, [])
 
   useEffect(() => subscribeUiMessages(() => setMessagesVersion((version) => version + 1)), [])
 
