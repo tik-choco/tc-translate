@@ -304,6 +304,7 @@ export function App() {
           performanceMode={t.settings.performanceMode}
           onPerformanceModeChange={t.setPerformanceMode}
           speechSupported={t.speechSupported}
+          playbackLanguageSupported={t.playbackLanguageSupported}
           speakingId={t.speakingId}
           speechLoadingId={t.speechLoadingId}
           onSpeak={t.speak}

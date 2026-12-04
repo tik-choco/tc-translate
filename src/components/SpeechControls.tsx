@@ -2,7 +2,7 @@ import { Download, LoaderCircle, Square, Volume2 } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
 
-type SpeechControlsProps = {
+export type SpeechControlsProps = {
   /** Text handed to the TTS engine. */
   text: string
   /** BCP-47 hint for the browser voice; ignored by API/Network engines. */

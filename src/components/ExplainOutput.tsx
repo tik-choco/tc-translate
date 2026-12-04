@@ -1,9 +1,8 @@
 import { BookOpen, LoaderCircle } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
-import { detectScript, speechCodeForScript } from '../lib/language'
 import { ProviderSetupGuide } from './ProviderSetupGuide'
-import { SpeechControls } from './SpeechControls'
+import { SnippetSpeechControls } from './SnippetSpeechControls'
 import type { ExplanationResult, ExplanationRubyToken, Status } from '../types'
 
 type ExplainOutputProps = {
@@ -11,7 +10,9 @@ type ExplainOutputProps = {
   result: ExplanationResult | null
   rubyStatus: Status
   rubyTokens: ExplanationRubyToken[]
+  sourceText: string
   speechSupported: boolean
+  playbackLanguageSupported: boolean
   speakingId: string | null
   speechLoadingId: string | null
   onSpeak: (text: string, lang: string | undefined, id: string) => void
@@ -27,7 +28,9 @@ export const ExplainOutput = memo(function ExplainOutput({
   result,
   rubyStatus,
   rubyTokens,
+  sourceText,
   speechSupported,
+  playbackLanguageSupported,
   speakingId,
   speechLoadingId,
   onSpeak,
@@ -60,10 +63,6 @@ export const ExplainOutput = memo(function ExplainOutput({
   }
 
   const hasReadings = rubyTokens.some((token) => token.reading)
-
-  // Explained material is in the source text's own language; the script is
-  // the only language hint available for these fragments.
-  const speechLangFor = (text: string) => speechCodeForScript(detectScript(text))
 
   return (
     <>
@@ -114,9 +113,11 @@ export const ExplainOutput = memo(function ExplainOutput({
               {point.example ? (
                 <div class="explain-speakable-row">
                   <p class="explain-example">{point.example}</p>
-                  <SpeechControls
+                  <SnippetSpeechControls
                     text={point.example}
-                    lang={speechLangFor(point.example)}
+                    sourceText={sourceText}
+                    playbackLanguageSupported={playbackLanguageSupported}
+                    result={result}
                     id={`explain-grammar-${index}`}
                     label={t('translator-listen-sentence')}
                     supported={speechSupported}
@@ -143,9 +144,11 @@ export const ExplainOutput = memo(function ExplainOutput({
                   <span class="explain-word">{entry.word}</span>
                   {entry.reading ? <span class="explain-reading">{entry.reading}</span> : null}
                 </div>
-                <SpeechControls
+                <SnippetSpeechControls
                   text={entry.word}
-                  lang={speechLangFor(entry.word)}
+                  sourceText={sourceText}
+                  playbackLanguageSupported={playbackLanguageSupported}
+                  result={result}
                   id={`explain-vocab-${index}`}
                   label={t('translator-listen-word')}
                   supported={speechSupported}

@@ -255,6 +255,7 @@ export function useSpeech({ ttsSettings, llmConfig }: UseSpeechParams) {
 
   return {
     supported,
+    playbackLanguageSupported: browserSupported && !useNetworkEngine && !useApiEngine,
     speakingId,
     loadingId,
     speechError,

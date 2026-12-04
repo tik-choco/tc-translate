@@ -1,15 +1,16 @@
 import { LoaderCircle, NotebookText } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
-import { detectScript, speechCodeForScript } from '../lib/language'
 import { ProviderSetupGuide } from './ProviderSetupGuide'
-import { SpeechControls } from './SpeechControls'
+import { SnippetSpeechControls } from './SnippetSpeechControls'
 import type { ExampleResult, Status } from '../types'
 
 type ExampleOutputProps = {
   status: Status
   result: ExampleResult | null
+  sourceText: string
   speechSupported: boolean
+  playbackLanguageSupported: boolean
   speakingId: string | null
   speechLoadingId: string | null
   onSpeak: (text: string, lang: string | undefined, id: string) => void
@@ -23,7 +24,9 @@ type ExampleOutputProps = {
 export const ExampleOutput = memo(function ExampleOutput({
   status,
   result,
+  sourceText,
   speechSupported,
+  playbackLanguageSupported,
   speakingId,
   speechLoadingId,
   onSpeak,
@@ -61,11 +64,11 @@ export const ExampleOutput = memo(function ExampleOutput({
         <article class="explain-point-card" key={`${sentence.text}-${index}`}>
           <div class="explain-speakable-row">
             <p class="explain-pattern">{sentence.text}</p>
-            <SpeechControls
+            <SnippetSpeechControls
               text={sentence.text}
-              // The example is written in the source word's own language, so
-              // the script is the only language hint available here.
-              lang={speechCodeForScript(detectScript(sentence.text))}
+              sourceText={sourceText}
+              playbackLanguageSupported={playbackLanguageSupported}
+              result={result}
               id={`example-${index}`}
               label={t('translator-listen-sentence')}
               supported={speechSupported}

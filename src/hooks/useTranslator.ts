@@ -585,6 +585,7 @@ export function useTranslator() {
     autoBackCheck,
     setAutoBackCheck: useStableCallback(setAutoBackCheck),
     speechSupported: speech.supported,
+    playbackLanguageSupported: speech.playbackLanguageSupported,
     speakingId: speech.speakingId,
     speechLoadingId: speech.loadingId,
     speechError: speech.speechError,

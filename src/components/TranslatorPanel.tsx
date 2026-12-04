@@ -86,6 +86,7 @@ type TranslatorPanelProps = {
   performanceMode: PerformanceMode
   onPerformanceModeChange: (mode: PerformanceMode) => void
   speechSupported: boolean
+  playbackLanguageSupported: boolean
   speakingId: string | null
   speechLoadingId: string | null
   onSpeak: (text: string, lang: string | undefined, id: string) => void
@@ -168,6 +169,7 @@ export function TranslatorPanel({
   performanceMode,
   onPerformanceModeChange,
   speechSupported,
+  playbackLanguageSupported,
   speakingId,
   speechLoadingId,
   onSpeak,
@@ -611,6 +613,8 @@ export function TranslatorPanel({
             />
           ) : mode === 'explain' ? (
             <ExplainOutput
+              sourceText={sourceText}
+              playbackLanguageSupported={playbackLanguageSupported}
               status={explainStatus}
               result={explainResult}
               rubyStatus={explainRubyStatus}
@@ -627,6 +631,8 @@ export function TranslatorPanel({
             />
           ) : mode === 'example' ? (
             <ExampleOutput
+              sourceText={sourceText}
+              playbackLanguageSupported={playbackLanguageSupported}
               status={exampleStatus}
               result={exampleResult}
               speechSupported={speechSupported}
