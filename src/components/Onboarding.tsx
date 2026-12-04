@@ -36,7 +36,12 @@ import '../styles/onboarding.css'
 const STEP_COUNT = 3
 
 type LlmDraft = { baseUrl: string; apiKey: string; model: string }
-type TestHint = 'ob-test-check-key' | 'ob-test-check-model' | 'ob-test-check-url'
+type TestHint =
+  | 'ob-test-check-key'
+  | 'ob-test-check-model'
+  | 'ob-test-check-url'
+  | 'ob-test-rate-limit'
+  | 'ob-test-provider-unavailable'
 type TestState = { phase: 'idle' } | { phase: 'busy' } | { phase: 'ok' } | { phase: 'error'; message: string; hint: TestHint }
 
 type OnboardingProps = {
@@ -53,6 +58,8 @@ function connectionTestHint(error: unknown): TestHint {
     if (error.code === 'MODEL_NOT_SHARED') return 'ob-test-check-model'
     if (error.code === 'UPSTREAM_HTTP_ERROR') {
       // The library preserves the status and includes the provider's error body in the message.
+      if (error.details?.status === 429) return 'ob-test-rate-limit'
+      if (error.details?.status === 503) return 'ob-test-provider-unavailable'
       if (/model_not_found|\bmodel\b[^\n]*\b(?:not found|does not exist)\b/i.test(error.message)) {
         return 'ob-test-check-model'
       }
