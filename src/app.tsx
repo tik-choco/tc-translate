@@ -54,9 +54,16 @@ export function App() {
   const hasApiDestination = destinations.some(url => url && !isNetworkProviderBaseUrl(url))
   const [messagesVersion, setMessagesVersion] = useState(0)
   const uiTranslationInFlight = useRef('')
+  const transcribeActive = activeTab === 'transcribe'
   const transcribePanelProps = useMemo(
-    () => ({ onOpenSettings: t.openSettings, settings: t.settings, sttSettings: t.sttSettings, llmConfig: t.llmConfig }),
-    [t.openSettings, t.settings, t.sttSettings, t.llmConfig],
+    () => ({
+      active: transcribeActive,
+      onOpenSettings: t.openSettings,
+      settings: t.settings,
+      sttSettings: t.sttSettings,
+      llmConfig: t.llmConfig,
+    }),
+    [transcribeActive, t.openSettings, t.settings, t.sttSettings, t.llmConfig],
   )
   const replyPanelProps = useMemo(
     () => ({
@@ -242,11 +249,11 @@ export function App() {
       </div>
       <div
         id="tab-panel-transcribe"
-        class={`tab-panel ${activeTab === 'transcribe' ? '' : 'tab-hidden'}`}
+        class={`tab-panel ${transcribeActive ? '' : 'tab-hidden'}`}
         role="tabpanel"
         aria-labelledby="tab-transcribe"
       >
-        <LazyPanel active={activeTab === 'transcribe'} load={loadTranscribePanel} props={transcribePanelProps} />
+        <LazyPanel active={transcribeActive} load={loadTranscribePanel} props={transcribePanelProps} />
       </div>
 
       <section

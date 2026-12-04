@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { t } from '../../i18n'
 
 export type UseSpeechRecognitionResult = {
@@ -38,7 +38,7 @@ export function useSpeechRecognition(initialLang: string, onFinalResult?: (text:
   const onFinalResultRef = useRef(onFinalResult)
   onFinalResultRef.current = onFinalResult
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isListening || !SpeechRecognitionCtor) return
 
     const recognition = new SpeechRecognitionCtor()

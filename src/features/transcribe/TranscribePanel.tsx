@@ -1,7 +1,7 @@
 import { LoaderCircle, Mic, MicOff, TriangleAlert, X } from 'lucide-preact'
 import type { JSX } from 'preact'
 import { Switch } from '@tik-choco/mistai/preact'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { languageOptions, transcribeLangStorageKey } from '../../constants'
 import { t } from '../../i18n'
 import { appendTranscript } from '../../lib/format'
@@ -10,13 +10,14 @@ import { HelpTip } from '../../components/HelpTip'
 import { ProviderSetupGuide } from '../../components/ProviderSetupGuide'
 import type { SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
 import type { ProviderSettings, SttSettings } from '../../types'
-import languages from './languages.json'
+import languages from './languages.json' with { type: 'json' }
 import './transcribe.css'
 import { useSimultaneousTranslation } from './useSimultaneousTranslation'
 import { useSpeechRecognition } from './useSpeechRecognition'
 import { useSttSegments } from './useSttSegments'
 
 type TranscribePanelProps = {
+  active: boolean
   settings: ProviderSettings
   sttSettings: SttSettings
   llmConfig: SharedLlmConfigV1
@@ -36,7 +37,7 @@ function saveTranscribeLang(lang: string): void {
   }
 }
 
-export function TranscribePanel({ settings, sttSettings, llmConfig, onOpenSettings }: TranscribePanelProps): JSX.Element {
+export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOpenSettings }: TranscribePanelProps): JSX.Element {
   const simul = useSimultaneousTranslation(settings)
 
   const handleFinalResult = useCallback((text: string) => void simul.submitSegment(text), [simul.submitSegment])
@@ -67,6 +68,12 @@ export function TranscribePanel({ settings, sttSettings, llmConfig, onOpenSettin
     else speech.toggle()
   }, [isListening, simul.flushPending, speech.toggle, stt.toggle, usingApiStt])
   const listenError = usingApiStt ? stt.error : speech.error
+  useLayoutEffect(() => {
+    if (active) return
+    speech.stop()
+    stt.stop()
+    simul.flushPending()
+  }, [active, speech.stop, stt.stop, simul.flushPending])
   const prevTranscriptRef = useRef('')
   const bottomRef = useRef<HTMLDivElement | null>(null)
   const simulBottomRef = useRef<HTMLDivElement | null>(null)

@@ -11,8 +11,6 @@ import type { VoiceConnection } from './voice'
 // the turn. Callers treat a failed connect as "server doesn't speak realtime"
 // and fall back to the batch /audio/transcriptions path.
 
-export type RealtimeSttHandle = { stop: () => void }
-
 const openTimeoutMs = 5000
 
 function toRealtimeUrl(baseUrl: string): string {
@@ -29,6 +27,7 @@ function pcm16Base64(samples: Float32Array): string {
 }
 
 export function startRealtimeStt(params: {
+  signal: AbortSignal
   connection: VoiceConnection
   model: string
   micDeviceId: string
@@ -39,8 +38,9 @@ export function startRealtimeStt(params: {
   onError: (message: string) => void
   /** Fired when the server closes the socket after a successful start. */
   onClose: () => void
-}): Promise<RealtimeSttHandle> {
+}): Promise<void> {
   return new Promise((resolve, reject) => {
+    params.signal.throwIfAborted()
     const apiKey = params.connection.apiKey.trim()
     let ws: WebSocket
     try {
@@ -68,13 +68,13 @@ export function startRealtimeStt(params: {
     let processor: ScriptProcessorNode | null = null
 
     const openTimer = setTimeout(() => {
-      if (!opened) {
-        ws.close()
-        reject(new Error('Realtime transcription connection timed out.'))
-      }
+      stop(new Error('Realtime transcription connection timed out.'))
     }, openTimeoutMs)
 
-    function cleanup(): void {
+    function stop(reason: unknown): void {
+      if (stopped) return
+      stopped = true
+      params.signal.removeEventListener('abort', onAbort)
       clearTimeout(openTimer)
       if (processor) processor.onaudioprocess = null
       processor?.disconnect()
@@ -86,15 +86,16 @@ export function startRealtimeStt(params: {
       audioContext = null
       stream = null
       if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close()
+      reject(reason)
     }
 
-    function stop(): void {
-      if (stopped) return
-      stopped = true
-      cleanup()
+    function onAbort(): void {
+      stop(params.signal.reason)
     }
+    params.signal.addEventListener('abort', onAbort)
 
     ws.onopen = () => {
+      if (stopped) return
       opened = true
       clearTimeout(openTimer)
       ws.send(
@@ -115,9 +116,14 @@ export function startRealtimeStt(params: {
           // Plain (non-exact) deviceId falls back to the default input when
           // the chosen mic is unplugged, mirroring hooks/useTranscription.
           const micDeviceId = params.micDeviceId.trim()
-          stream = await navigator.mediaDevices.getUserMedia({
+          const mic = await navigator.mediaDevices.getUserMedia({
             audio: micDeviceId ? { deviceId: micDeviceId } : true,
           })
+          if (stopped) {
+            mic.getTracks().forEach((track) => track.stop())
+            return
+          }
+          stream = mic
           audioContext = new AudioContext({ sampleRate: 24000 })
           source = audioContext.createMediaStreamSource(stream)
           processor = audioContext.createScriptProcessor(4096, 1, 1)
@@ -131,15 +137,15 @@ export function startRealtimeStt(params: {
           // ScriptProcessor only runs while connected to the graph's output;
           // it produces silence, so nothing audible comes out of this.
           processor.connect(audioContext.destination)
-          resolve({ stop })
+          resolve()
         } catch (micError) {
-          cleanup()
-          reject(micError)
+          stop(micError)
         }
       })()
     }
 
     ws.onmessage = (event) => {
+      if (stopped) return
       let message: { type?: string; delta?: string; transcript?: string; error?: { message?: string } }
       try {
         message = JSON.parse(String(event.data)) as typeof message
@@ -156,22 +162,13 @@ export function startRealtimeStt(params: {
     }
 
     ws.onerror = () => {
-      if (!opened) {
-        clearTimeout(openTimer)
-        reject(new Error('Realtime transcription connection failed.'))
-      }
+      if (!opened) stop(new Error('Realtime transcription connection failed.'))
     }
 
     ws.onclose = () => {
-      if (!opened) {
-        clearTimeout(openTimer)
-        reject(new Error('Realtime transcription connection closed.'))
-        return
-      }
-      if (!stopped) {
-        stop()
-        params.onClose()
-      }
+      if (stopped) return
+      stop(new Error('Realtime transcription connection closed.'))
+      if (opened) params.onClose()
     }
   })
 }
