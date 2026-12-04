@@ -135,13 +135,6 @@
     flex-basis: 100%;
   }
 
-  /* The pill sits mid-row on phones; opening leftwards keeps the popover
-     on screen. */
-  .submit-row-lead .auto-options-popover {
-    right: 0;
-    left: auto;
-  }
-
   /* One row: More actions | Paste (icon only) | Translate, with Translate
      taking the remaining width so it's the obvious thumb target. Every
      button gets a 44px touch height. */

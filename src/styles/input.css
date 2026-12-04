@@ -673,7 +673,9 @@ textarea {
 }
 
 .performance-switch {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 360px);
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -681,23 +683,36 @@ textarea {
 }
 
 .performance-option {
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  align-content: start;
   gap: 4px;
-  padding: 0 9px;
+  padding: 6px;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: start;
   cursor: pointer;
   transition:
     color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
+}
+
+.performance-option-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.performance-option small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .performance-option:hover,
