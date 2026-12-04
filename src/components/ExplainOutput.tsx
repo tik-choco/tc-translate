@@ -21,6 +21,8 @@ type ExplainOutputProps = {
   onDownloadSpeech: (text: string, id: string) => void
   providerNeedsSetup: boolean
   onOpenSettings: () => void
+  canRetry: boolean
+  onRetry: () => void
 }
 
 export const ExplainOutput = memo(function ExplainOutput({
@@ -39,6 +41,8 @@ export const ExplainOutput = memo(function ExplainOutput({
   onDownloadSpeech,
   providerNeedsSetup,
   onOpenSettings,
+  canRetry,
+  onRetry,
 }: ExplainOutputProps) {
   if (status === 'loading') {
     return (
@@ -52,6 +56,17 @@ export const ExplainOutput = memo(function ExplainOutput({
   if (!result) {
     if (providerNeedsSetup) {
       return <ProviderSetupGuide onOpenSettings={onOpenSettings} />
+    }
+
+    if (status === 'error') {
+      return (
+        <div class="empty-state">
+          <span class="error-text">{t('translator-explanation-failed')}</span>
+          <button type="button" class="secondary-button" disabled={!canRetry} onClick={onRetry}>
+            {t('translator-retry')}
+          </button>
+        </div>
+      )
     }
 
     return (

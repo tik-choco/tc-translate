@@ -19,6 +19,8 @@ type ExampleOutputProps = {
   onDownloadSpeech: (text: string, id: string) => void
   providerNeedsSetup: boolean
   onOpenSettings: () => void
+  canRetry: boolean
+  onRetry: () => void
 }
 
 export const ExampleOutput = memo(function ExampleOutput({
@@ -35,6 +37,8 @@ export const ExampleOutput = memo(function ExampleOutput({
   onDownloadSpeech,
   providerNeedsSetup,
   onOpenSettings,
+  canRetry,
+  onRetry,
 }: ExampleOutputProps) {
   if (status === 'loading') {
     return (
@@ -48,6 +52,17 @@ export const ExampleOutput = memo(function ExampleOutput({
   if (!result) {
     if (providerNeedsSetup) {
       return <ProviderSetupGuide onOpenSettings={onOpenSettings} />
+    }
+
+    if (status === 'error') {
+      return (
+        <div class="empty-state">
+          <span class="error-text">{t('translator-examples-failed')}</span>
+          <button type="button" class="secondary-button" disabled={!canRetry} onClick={onRetry}>
+            {t('translator-retry')}
+          </button>
+        </div>
+      )
     }
 
     return (

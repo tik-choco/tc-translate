@@ -202,9 +202,9 @@ export function TranslatorPanel({
     (mode === 'proofread'
       ? Boolean(proofreadResult) || proofreadStatus === 'loading'
       : mode === 'explain'
-        ? Boolean(explainResult) || explainStatus === 'loading'
+        ? Boolean(explainResult) || (explainStatus === 'loading' || explainStatus === 'error')
         : mode === 'example'
-          ? Boolean(exampleResult) || exampleStatus === 'loading'
+          ? Boolean(exampleResult) || (exampleStatus === 'loading' || exampleStatus === 'error')
           : Boolean(result) || Boolean(selectedHistory) || status === 'loading')
   // Side-by-side (wide screens only, see layout.css) kicks in once the
   // stacked layout overflows the translator, i.e. the result would need
@@ -617,6 +617,8 @@ export function TranslatorPanel({
               playbackLanguageSupported={playbackLanguageSupported}
               status={explainStatus}
               result={explainResult}
+              canRetry={canExplain}
+              onRetry={onExplain}
               rubyStatus={explainRubyStatus}
               rubyTokens={explainRubyTokens}
               speechSupported={speechSupported}
@@ -635,6 +637,8 @@ export function TranslatorPanel({
               playbackLanguageSupported={playbackLanguageSupported}
               status={exampleStatus}
               result={exampleResult}
+              canRetry={canExample}
+              onRetry={onExample}
               speechSupported={speechSupported}
               speakingId={speakingId}
               speechLoadingId={speechLoadingId}
