@@ -164,10 +164,22 @@ export function useReplyTranslate({ settings, nativeLanguage, nuance, onDone }: 
     }
   }
 
-  // Translates text that was just pasted, before the partnerMessage state
-  // update from setPartnerMessage has propagated - takes the text explicitly
-  // rather than reading the closed-over state.
-  async function runIncomingTranslation(text: string): Promise<void> {
+  async function handleTranslateIncoming(): Promise<void> {
+    if (incomingStatus === 'loading' || !providerConfigured) return
+
+    let text = partnerMessage
+    if (!text.trim()) {
+      const clipboardGeneration = incomingGeneration.current
+      try {
+        text = await navigator.clipboard.readText()
+      } catch {
+        // Clipboard read unavailable or denied; nothing to paste.
+        return
+      }
+      if (incomingGeneration.current !== clipboardGeneration || !text.trim()) return
+      setPartnerMessage(text)
+    }
+
     const currentGeneration = ++incomingGeneration.current
     setIncomingStatus('loading')
     setIncomingError('')
@@ -182,26 +194,6 @@ export function useReplyTranslate({ settings, nativeLanguage, nuance, onDone }: 
       setIncomingError(localizeNetworkError(err, 'Translation failed.'))
       setIncomingStatus('error')
     }
-  }
-
-  // Always reads the clipboard fresh and replaces partnerMessage with it,
-  // then translates that pasted text into nativeLanguage - pressing this
-  // again after copying a new message overwrites the old one rather than
-  // re-translating stale text.
-  async function handlePasteAndTranslateIncoming(): Promise<void> {
-    if (incomingStatus === 'loading' || !providerConfigured) return
-
-    let text: string
-    try {
-      text = await navigator.clipboard.readText()
-    } catch {
-      // Clipboard read unavailable or denied; nothing to paste.
-      return
-    }
-    if (!text.trim()) return
-
-    setPartnerMessage(text)
-    await runIncomingTranslation(text)
   }
 
   function reset(): void {
@@ -247,7 +239,7 @@ export function useReplyTranslate({ settings, nativeLanguage, nuance, onDone }: 
     incomingStatus,
     incomingTranslation,
     incomingError,
-    handlePasteAndTranslateIncoming,
+    handleTranslateIncoming,
     reset,
   }
 }

@@ -43,6 +43,7 @@ export function ReplyPanel({
   }
 
   const reply = useReplyTranslate({ settings, nativeLanguage, nuance, onDone: handleReplyDone })
+  const incomingActionLabel = t(reply.partnerMessage.trim() ? 'translator-translate' : 'reply-paste-and-understand-button')
 
   async function handleCopy(): Promise<void> {
     if (!reply.result) return
@@ -89,12 +90,12 @@ export function ReplyPanel({
           <button
             type="button"
             class={`primary-button reply-paste-translate-button ${reply.incomingStatus === 'loading' ? 'loading' : ''}`}
-            onClick={() => void reply.handlePasteAndTranslateIncoming()}
+            onClick={() => void reply.handleTranslateIncoming()}
             disabled={!reply.providerConfigured || reply.incomingStatus === 'loading'}
-            title={t('reply-paste-and-understand-button')}
+            title={incomingActionLabel}
           >
             {reply.incomingStatus === 'loading' ? <LoaderCircle size={17} /> : <Languages size={17} />}
-            {t('reply-paste-and-understand-button')}
+            {incomingActionLabel}
           </button>
         </div>
         {reply.incomingStatus === 'loading' ? (
