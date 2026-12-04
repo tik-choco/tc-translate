@@ -58,9 +58,11 @@ export const ExampleOutput = memo(function ExampleOutput({
       return (
         <div class="empty-state">
           <span class="error-text">{t('translator-examples-failed')}</span>
-          <button type="button" class="secondary-button" disabled={!canRetry} onClick={onRetry}>
-            {t('translator-retry')}
-          </button>
+          {canRetry ? (
+            <button type="button" class="secondary-button" onClick={onRetry}>
+              {t('translator-retry')}
+            </button>
+          ) : null}
         </div>
       )
     }
