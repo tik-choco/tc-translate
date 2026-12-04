@@ -1,9 +1,10 @@
 import { ArrowLeftRight, Check, HeartHandshake, Clipboard, Download, LoaderCircle, RefreshCw, ScrollText, Square, Volume2 } from 'lucide-preact'
 import { memo } from 'preact/compat'
 import { t } from '../i18n'
-import { languageDisplayName, speechCodeForLanguage, toneDisplayName } from '../lib/language'
+import { speechCodeForLanguage, toneDisplayName } from '../lib/language'
 import { nuanceSummary } from './NuancePicker'
 import { ProviderSetupGuide } from './ProviderSetupGuide'
+import { TranslationSample } from './TranslationSample'
 import type {
   BackTranslationCheck,
   Status,
@@ -229,31 +230,6 @@ export const TranslationOutput = memo(function TranslationOutput({
     </>
   )
 })
-
-const sampleVariants = [
-  { tone: 'Casual', text: 'Can you send me the file by tomorrow?' },
-  { tone: 'Business', text: 'I would appreciate it if you could send me the file by tomorrow.' },
-]
-
-function TranslationSample() {
-  return (
-    <details class="translation-sample">
-      <summary>{t('translator-sample-label')}</summary>
-      <div class="selected-history">
-        <span>{t('translator-sample-source')} · {languageDisplayName('Japanese')}</span>
-        <strong lang="ja">明日までにファイルを送ってもらえますか？</strong>
-      </div>
-      <div class="bubble-list">
-        {sampleVariants.map(({ tone, text }) => (
-          <article class="tone-window" key={tone}>
-            <header><span>{languageDisplayName('English')} · {toneDisplayName(tone)}</span></header>
-            <div class="tone-body"><pre lang="en">{text}</pre></div>
-          </article>
-        ))}
-      </div>
-    </details>
-  )
-}
 
 function BackTranslationPanel({ backTranslation }: { backTranslation: BackTranslationCheck }) {
   return (

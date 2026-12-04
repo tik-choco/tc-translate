@@ -18,7 +18,12 @@ export function resolve(specifier, context, nextResolve) {
 }
 
 export function load(url, context, nextLoad) {
-  if (url.startsWith(sourceRoot) && /\.tsx?$/.test(new URL(url).pathname)) {
+  if (!url.startsWith(sourceRoot)) return nextLoad(url, context)
+  const { pathname } = new URL(url)
+  if (pathname.endsWith('.css')) {
+    return { format: 'module', source: 'export {}', shortCircuit: true }
+  }
+  if (/\.tsx?$/.test(pathname)) {
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
       compilerOptions: {
         module: ts.ModuleKind.ESNext,

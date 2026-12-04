@@ -1,10 +1,12 @@
 // First-run wizard shown by app.tsx as a modal: welcome + native language ->
-// AI connection (optional) -> feature tour. Every step is skippable and
-// closing at any point counts as "seen" (the flag is owned by the caller via
-// `onClose`); Settings can re-open it any time.
+// AI connection (optional) -> feature tour. The welcome step also offers the
+// offline sample translation so a result can be seen before any setup. Every
+// step is skippable and closing at any point counts as "seen" (the flag is
+// owned by the caller via `onClose`); Settings can re-open it any time.
 // Ported from tc-books' src/components/Onboarding.tsx.
 
 import { TranslationDestinationNotice } from './TranslationDestinationNotice'
+import { TranslationSample } from './TranslationSample'
 import { useLayoutEffect, useState } from 'preact/hooks'
 import {
   ArrowLeft,
@@ -178,6 +180,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
               </select>
               <span class="ob-text-subtle">{t('ob-native-language-hint')}</span>
             </label>
+            <TranslationSample />
           </div>
         ) : null}
 
