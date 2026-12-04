@@ -17,9 +17,15 @@ npm run dev
 
 选择目标语言，粘贴文本，然后开始翻译。也可以按 Ctrl + Enter 开始翻译。点击图片按钮或直接将图片粘贴到输入框，即可使用视觉模型识别并翻译图片中的文字。应用会在一次请求中生成多种语气的译文。点击结果面板中的「回译」，可以将译文翻回源语言，检查原意是否发生变化。
 
+- 在[回复](https://tik-choco.github.io/tc-translate/#reply)标签页中，可以翻译收到的消息，并用对方的语言撰写回复。
+- 在[汉字](https://tik-choco.github.io/tc-translate/#kanji)标签页中，可以对照日语和中文的汉字并查看读音。
+- 在[语音转写](https://tik-choco.github.io/tc-translate/#transcribe)标签页中，可以实时将麦克风采集的语音转成文字，也可以开启同步翻译。
+
 ## Settings
 
-在设置中填写以下项目。
+按照设置向导的提示，在设置中加入共享的 LLM Network 房间，无需自己的 API 密钥即可翻译。
+
+如果直接连接 API，请在设置中填写以下项目。
 
 - Base URL（例如 `https://api.openai.com/v1`）
 - API 密钥（使用本地大语言模型时可留空）

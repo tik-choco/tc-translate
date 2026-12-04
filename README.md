@@ -24,9 +24,15 @@ read visible text with a vision model and translate it. The app generates
 multiple tone variants in one request. Use Back-translate in the output pane to
 translate results back into the source language and check for meaning drift.
 
+- [Reply](https://tik-choco.github.io/tc-translate/#reply) lets you translate a received message and write a reply in the sender's language.
+- [Kanji](https://tik-choco.github.io/tc-translate/#kanji) compares Japanese and Chinese characters and shows their readings.
+- [Transcribe](https://tik-choco.github.io/tc-translate/#transcribe) turns microphone speech into text in real time, with optional simultaneous translation.
+
 ## Settings
 
-Configure:
+The setup guide points you to Settings, where you can join a shared LLM Network room and translate without your own API key.
+
+For a direct API connection, configure the following.
 
 - Base URL, for example `https://api.openai.com/v1`
 - API key, optional for local LLMs
