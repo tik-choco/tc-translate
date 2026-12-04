@@ -184,6 +184,7 @@ export function useTranslator() {
   const speech = useSpeech({ ttsSettings, llmConfig: llmConfigState.config })
 
   function appendSourceText(text: string): void {
+    imageImport.cancelImageImport()
     setSourceText((current) => appendTranscript(current, text))
   }
 
@@ -204,6 +205,12 @@ export function useTranslator() {
     settings,
     sourceText,
     setSourceText,
+  })
+
+  // Source changes made outside the image import take priority over its pending text.
+  const editSourceText = useStableCallback((value: string) => {
+    imageImport.cancelImageImport()
+    setSourceText(value)
   })
 
   const canTranslate = useMemo(
@@ -268,7 +275,7 @@ export function useTranslator() {
       selectMode('proofread')
       explain.resetExplain()
       example.resetExample()
-      setSourceText(item.sourceText)
+      editSourceText(item.sourceText)
       proofread.restoreProofread(item.proofread)
       setSelectedHistory(item)
       setResult(null)
@@ -283,7 +290,7 @@ export function useTranslator() {
       selectMode('explain')
       proofread.resetProofread()
       example.resetExample()
-      setSourceText(item.sourceText)
+      editSourceText(item.sourceText)
       explain.restoreExplain(item.explanation)
       setSelectedHistory(item)
       setResult(null)
@@ -298,7 +305,7 @@ export function useTranslator() {
       selectMode('example')
       proofread.resetProofread()
       explain.resetExplain()
-      setSourceText(item.sourceText)
+      editSourceText(item.sourceText)
       example.restoreExample(item.example)
       setSelectedHistory(item)
       setResult(null)
@@ -523,7 +530,7 @@ export function useTranslator() {
     inputRef,
     fileInputRef,
     sourceText,
-    setSourceText,
+    setSourceText: editSourceText,
     imageInput: imageImport.imageInput,
     isReadingImage: imageImport.isReadingImage,
     imageImportError: imageImport.imageImportError,
