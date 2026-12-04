@@ -25,28 +25,21 @@ import {
 } from './i18n'
 import { familyAppUrl } from './lib/familyApps'
 import { translateUiMessages } from './lib/uiTranslation'
+import { tabIdFromHash } from './tab-route'
 
 const loadKanjiPanel = () => import('./features/kanji/KanjiConverterPanel').then((m) => m.KanjiConverterPanel)
 const loadTranscribePanel = () => import('./features/transcribe/TranscribePanel').then((m) => m.TranscribePanel)
 const loadReplyPanel = () => import('./features/reply/ReplyPanel').then((m) => m.ReplyPanel)
 
-// Kept in sync with the `tabs` array's ids below (labels there are
-// i18n-translated and language-dependent; ids are not).
-const tabIds = ['translate', 'reply', 'kanji', 'transcribe']
-
-// Deep-linkable tabs via URL hash (e.g. `#reply`) rather than a path segment
-// - this is a static GitHub Pages deploy with no server-side rewrite, so a
-// path-based route would 404 on a hard refresh or direct link.
-function tabIdFromHash(): string {
-  const hash = window.location.hash.slice(1)
-  return tabIds.includes(hash) ? hash : 'translate'
+function currentTabId(): string {
+  return tabIdFromHash(window.location.hash)
 }
 
 export function App() {
   const t = useTranslator()
   const agent = useAgentTools(t.settings, t.providerNeedsSetup)
   const { theme, toggleTheme } = useTheme()
-  const [activeTab, setActiveTabState] = useState(() => tabIdFromHash())
+  const [activeTab, setActiveTabState] = useState(() => currentTabId())
   const destinations = t.settings.visionTarget && activeTab === 'translate'
     ? [t.settings.baseUrl, t.settings.visionTarget.baseUrl]
     : [t.settings.baseUrl]
@@ -89,7 +82,7 @@ export function App() {
   // navigation and manual hash edits, not just the initial load.
   useEffect(() => {
     function handleHashChange(): void {
-      setActiveTabState(tabIdFromHash())
+      setActiveTabState(currentTabId())
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
