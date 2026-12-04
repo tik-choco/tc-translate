@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { t } from '../i18n'
 import { readImageText } from '../lib/api'
 import { renderPdfPages } from '../lib/pdf'
 import type { ProviderSettings } from '../types'
@@ -30,6 +31,7 @@ export function usePdfImport({ settings, sourceText, setSourceText }: UsePdfImpo
 
     try {
       const pageTexts: string[] = []
+      const failedPages: number[] = []
       let lastPageError: unknown = null
 
       for await (const { pageNumber, pageCount, dataUrl } of renderPdfPages(file)) {
@@ -52,7 +54,8 @@ export function usePdfImport({ settings, sourceText, setSourceText }: UsePdfImpo
           if (text.trim()) pageTexts.push(text.trim())
         } catch (pageError) {
           // A page with no readable text (or a transient OCR failure) shouldn't
-          // abort the whole document; only surface an error if every page fails.
+          // abort the whole document; report it once the other pages are read.
+          failedPages.push(pageNumber)
           lastPageError = pageError
         }
       }
@@ -62,6 +65,9 @@ export function usePdfImport({ settings, sourceText, setSourceText }: UsePdfImpo
       }
 
       setSourceText(prefix + pageTexts.join('\n\n'))
+      if (failedPages.length) {
+        setPdfImportError(t('translator-pdf-failed-pages', { pages: failedPages.join(', ') }))
+      }
     } catch (pdfError) {
       setPdfImportError(pdfError instanceof Error ? pdfError.message : 'Could not process the PDF file.')
     } finally {
