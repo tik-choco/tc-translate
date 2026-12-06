@@ -1,10 +1,10 @@
 import { createSharedNodeScope } from '@tik-choco/mistai'
 import { MistNode } from '@tik-choco/mistlib-web'
 import { captureMistBuildInfo, markMistLoadError } from './mistBuildInfo'
-import { mistSignalingConfig } from './mistSignaling'
+import { createSignalingFallbackNode } from './mistSignalingFallback'
 
 export const createSharedMistNode = createSharedNodeScope(nodeId => {
-  const node = new MistNode(nodeId, mistSignalingConfig())
+  const node = createSignalingFallbackNode(config => new MistNode(nodeId, config))
   const init = node.init.bind(node)
   node.init = async () => {
     try { await init(); captureMistBuildInfo() }
