@@ -34,6 +34,8 @@ translate results back into the source language and check for meaning drift.
 
 The setup guide points you to Settings, where you can join a shared LLM Network room and translate without your own API key.
 
+When translation needs setup, you can reuse saved connections that already have a chat model, including connections shared with other tc apps and saved AI Network rooms. To join a room for the first time or choose its model, open Settings.
+
 For a direct API connection, configure the following.
 
 - Base URL, for example `https://api.openai.com/v1`

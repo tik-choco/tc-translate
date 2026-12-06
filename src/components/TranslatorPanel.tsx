@@ -13,7 +13,9 @@ import { MoreActionsMenu } from './MoreActionsMenu'
 import { NuancePicker } from './NuancePicker'
 import { PerformanceModeSwitch } from './PerformanceModeSwitch'
 import { ProofreadOutput } from './ProofreadOutput'
+import { TranslateSetupHint } from './TranslateSetupHint'
 import { TranslationOutput } from './TranslationOutput'
+import type { ReusableConnection } from '../lib/connectionStatus'
 import type {
   AppMode,
   BackTranslationCheck,
@@ -106,8 +108,10 @@ type TranslatorPanelProps = {
   pdfPageProgress: PdfPageProgress | null
   onPdfFile: (file: File) => void
   providerNeedsSetup: boolean
+  reusableConnections: readonly ReusableConnection[]
+  onUseSavedConnection: (connection: ReusableConnection) => void
   onResumeSetup?: () => void
-  onOpenSettings: (connection: 'http' | 'room') => void
+  onOpenSettings: (connection?: 'http' | 'room') => void
 }
 
 function paneRects(translator: HTMLElement): DOMRect[] {
@@ -190,9 +194,12 @@ export function TranslatorPanel({
   pdfPageProgress,
   onPdfFile,
   providerNeedsSetup,
+  reusableConnections,
+  onUseSavedConnection,
   onResumeSetup,
   onOpenSettings,
 }: TranslatorPanelProps) {
+  const showSetupHint = providerNeedsSetup && status !== 'loading'
   const placeholder = imageInput ? t('translator-placeholder-image') : t('translator-placeholder-default')
   const sourceSpeechId = 'source-text'
   const canSpeakSource = speechSupported && Boolean(sourceText.trim())
@@ -578,16 +585,18 @@ export function TranslatorPanel({
               <button
                 type="button"
                 class={`primary-button translate-button ${status === 'loading' ? 'loading' : ''}`}
-                aria-describedby={status === 'loading' && translatingViaRoom ? 'translation-room-stop' : undefined}
+                aria-describedby={
+                  status === 'loading' && translatingViaRoom
+                    ? 'translation-room-stop'
+                    : showSetupHint ? 'translate-setup-hint' : undefined
+                }
                 aria-keyshortcuts={status !== 'loading' ? 'Control+Enter Meta+Enter' : undefined}
                 onClick={status === 'loading' ? onCancelTranslate : onTranslate}
                 disabled={status !== 'loading' && !canTranslate}
                 title={
                   status === 'loading'
                     ? t('translator-cancel')
-                    : providerNeedsSetup
-                      ? t('translator-setup-required-hint')
-                      : `${t('translator-translate')} (Ctrl + Enter)`
+                    : showSetupHint ? undefined : `${t('translator-translate')} (Ctrl + Enter)`
                 }
               >
                 {status === 'loading' ? <Square size={17} /> : <Play size={17} />}
@@ -595,6 +604,14 @@ export function TranslatorPanel({
               </button>
             </div>
           </div>
+          {showSetupHint ? (
+            <TranslateSetupHint
+              id="translate-setup-hint"
+              reusable={reusableConnections}
+              onUseConnection={onUseSavedConnection}
+              onOpenSettings={onOpenSettings}
+            />
+          ) : null}
           {status === 'loading' && translatingViaRoom && (
             <p id="translation-room-stop" class="translation-room-stop">{t('destination-room-stop')}</p>
           )}

@@ -263,6 +263,18 @@
   color: var(--danger);
 }
 
+.ob-saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ob-no-ai {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .ob-btn {
   appearance: none;
   font: inherit;

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { defaultResolvedProvider } from '../constants'
+import { findReusableConnections, providerNeedsSetup as needsSetup } from '../lib/connectionStatus'
 import { appendTranscript, createId } from '../lib/format'
 import { speechCodeForLanguage } from '../lib/language'
 import { ensureProvider } from '../lib/providerSetup'
 import { refreshProviderModels } from '@tik-choco/mistai'
-import { normalizeBaseUrl, roomIdFromBaseUrl } from '@tik-choco/mistai/llm-config'
+import { roomIdFromBaseUrl } from '@tik-choco/mistai/llm-config'
 import {
   loadMode,
   loadNativeLanguage,
@@ -213,26 +213,13 @@ export function useTranslator() {
     setSourceText(value)
   })
 
-  const canTranslate = useMemo(
-    () =>
-      Boolean(
-        sourceText.trim() &&
-          (settings.model.trim() && normalizeBaseUrl(settings.baseUrl)),
-      ),
-    [settings, sourceText],
+  const providerNeedsSetup = needsSetup(settings)
+  const hasProviderConfigured = !providerNeedsSetup
+  const canTranslate = hasProviderConfigured && Boolean(sourceText.trim())
+  const reusableConnections = useMemo(
+    () => (providerNeedsSetup ? findReusableConnections(settings.providers, settings.defaultModel) : []),
+    [providerNeedsSetup, settings.providers, settings.defaultModel],
   )
-
-  const hasProviderConfigured =
-    Boolean(settings.model.trim() && normalizeBaseUrl(settings.baseUrl))
-
-  // Distinct from hasProviderConfigured: that only checks the fields are
-  // non-empty (and defaults pre-fill baseUrl/model), so it's already true on
-  // a fresh install. This instead flags the common "never touched Settings"
-  // case - default OpenAI endpoint with no API key entered - so first-time
-  // users get a setup guide instead of a silent 401 on their first translate.
-  const providerNeedsSetup =
-    !settings.model.trim() || !settings.apiKey.trim() &&
-        (!normalizeBaseUrl(settings.baseUrl) || normalizeBaseUrl(settings.baseUrl) === normalizeBaseUrl(defaultResolvedProvider.baseUrl))
 
   const backTranslationSourceText = selectedHistory?.sourceText ?? result?.sourceText ?? sourceText
   const canCheckBackTranslation = Boolean(
@@ -402,6 +389,7 @@ export function useTranslator() {
       if (provider) { provider.enabled = true; provider.models = [...new Set([...(provider.models ?? []), model])] }
       config.defaultModel = { providerId, model }
     })
+    if (settings.tasks.default.ref) providerSettings.setTranslationModel({ providerId, model })
     void refreshProviderModels(providerId, { force: true })
   }
 
@@ -616,6 +604,7 @@ export function useTranslator() {
     networkConsumerStatus,
     networkConsumerUpdatedAt,
     providerNeedsSetup,
+    reusableConnections,
     onboardingStep,
     resumeOnboarding: onboardingResumeStep === null ? undefined : resumeOnboarding,
     openOnboarding,

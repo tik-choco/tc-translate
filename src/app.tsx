@@ -338,6 +338,8 @@ export function App() {
           pdfPageProgress={t.pdfPageProgress}
           onPdfFile={t.importPdfFile}
           providerNeedsSetup={t.providerNeedsSetup}
+          reusableConnections={t.reusableConnections}
+          onUseSavedConnection={t.setTranslationModel}
           onResumeSetup={t.resumeOnboarding}
           onOpenSettings={t.openSettings}
         />
@@ -386,6 +388,9 @@ export function App() {
           onNativeLanguageChange={t.updateNativeLanguage}
           settings={t.settings}
           onApplyConnection={t.applyQuickConnection}
+          reusableConnections={t.reusableConnections}
+          onUseSavedConnection={t.setTranslationModel}
+          onOpenSettings={t.openSettings}
           onClose={t.closeOnboarding}
           returnFocus={settingsButton}
         />

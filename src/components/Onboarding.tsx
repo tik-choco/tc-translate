@@ -23,6 +23,7 @@ import { languageOptions } from '../constants'
 import { getUiLanguage, t } from '../i18n'
 import { fetchModelIds } from '../lib/api'
 import { languageOptionLabel } from '../lib/language'
+import { providerNeedsSetup, type ReusableConnection } from '../lib/connectionStatus'
 import { requestChatCompletion } from '../lib/llm'
 import { isNetworkProviderBaseUrl } from '@tik-choco/mistai/llm-config'
 import type { OnboardingStep } from '../lib/storage'
@@ -44,6 +45,9 @@ type OnboardingProps = {
   onNativeLanguageChange: (language: string) => void
   settings: ProviderSettings
   onApplyConnection: (draft: LlmDraft) => void
+  reusableConnections: readonly ReusableConnection[]
+  onUseSavedConnection: (connection: ReusableConnection) => void
+  onOpenSettings: () => void
   initialStep?: OnboardingStep
   onClose: (step: OnboardingStep | null) => void
   returnFocus: { current: HTMLButtonElement | null }
@@ -115,18 +119,18 @@ function ModelField({ value, baseUrl, apiKey, onChange }: { value: string; baseU
   )
 }
 
-export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, initialStep = 0, onClose, returnFocus }: OnboardingProps) {
+export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, onApplyConnection, reusableConnections, onUseSavedConnection, onOpenSettings, initialStep = 0, onClose, returnFocus }: OnboardingProps) {
   const [step, setStep] = useState<OnboardingStep>(initialStep)
   const advanceButton = useRef<HTMLButtonElement>(null)
-  const [llm, setLlm] = useState<LlmDraft>(() => {
-    const provider = settings.providers.find(p => p.id === settings.defaultModel?.providerId)
-    return provider && provider.enabled !== false && settings.defaultModel && !isNetworkProviderBaseUrl(provider.baseUrl)
-      ? { baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: settings.defaultModel.model }
-      : { baseUrl: '', apiKey: '', model: '' }
-  })
+  const connected = !providerNeedsSetup(settings)
+  const [llm, setLlm] = useState<LlmDraft>(() => connected && !isNetworkProviderBaseUrl(settings.baseUrl)
+    ? { baseUrl: settings.baseUrl, apiKey: settings.apiKey, model: settings.model }
+    : { baseUrl: '', apiKey: '', model: '' })
   const [test, setTest] = useState<TestState>({ phase: 'idle' })
   const testVersion = useRef(0)
   const filled = Boolean(llm.baseUrl.trim() && llm.model.trim())
+  const canSave = !providerNeedsSetup(llm) &&
+    (llm.baseUrl !== settings.baseUrl || llm.apiKey !== settings.apiKey || llm.model !== settings.model)
 
   function update(patch: Partial<LlmDraft>): void {
     // Editing the draft also invalidates any pending test.
@@ -162,12 +166,11 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
       onClose(null)
       return
     }
-    // Leaving the fields blank keeps the current settings untouched.
-    if (filled) onApplyConnection(llm)
+    if (canSave) onApplyConnection(llm)
     setStep(2)
   }
 
-  const advanceLabel = ['ob-start', filled ? 'ob-save-next' : 'ob-skip', 'ob-finish'][step]
+  const advanceLabel = ['ob-start', canSave ? 'ob-save-next' : connected ? 'ob-next' : 'ob-skip', 'ob-finish'][step]
 
   const languageId = useId()
   const features = [
@@ -218,6 +221,27 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
                 <p>{t('ob-llm-note')}</p>
               </HelpTip>
             </div>
+            {reusableConnections.length ? (
+              <div class="ob-field">
+                <span class="ob-label">{t('ob-saved-found')}</span>
+                <div class="ob-saved-list">
+                  {reusableConnections.map((connection) => (
+                    <button
+                      key={connection.providerId}
+                      class="ob-btn"
+                      type="button"
+                      onClick={() => {
+                        onUseSavedConnection(connection)
+                        advanceButton.current?.focus()
+                        setStep(2)
+                      }}
+                    >
+                      {t(connection.kind === 'room' ? 'setup-use-room' : 'setup-use-saved', { name: connection.label })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <label class="ob-field">
               <span class="ob-label">{t('ob-base-url')}</span>
               <input
@@ -274,7 +298,7 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
           <div class="ob-body">
             <div class="ob-step-head">
               <Check size={20} />
-              <h2 class="ob-title">{t('ob-done-title')}</h2>
+              <h2 class="ob-title">{t(connected ? 'ob-done-title' : 'ob-done-title-no-ai')}</h2>
               <HelpTip topic={t('ob-label')}>
                 <ul>
                   {features.map((name) => (
@@ -284,6 +308,21 @@ export function Onboarding({ nativeLanguage, onNativeLanguageChange, settings, o
                 <p>{t('ob-done-note')}</p>
               </HelpTip>
             </div>
+            {connected ? null : (
+              <>
+                <p class="ob-no-ai" role="status">{t('ob-done-no-ai')}</p>
+                <button
+                  class="ob-btn"
+                  type="button"
+                  onClick={() => {
+                    onClose(null)
+                    onOpenSettings()
+                  }}
+                >
+                  {t('setup-open-settings')}
+                </button>
+              </>
+            )}
           </div>
         ) : null}
 

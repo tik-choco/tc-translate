@@ -455,6 +455,31 @@ textarea {
   padding: 0 10px;
 }
 
+/* Why Translate is disabled (no AI connection), shown right under the buttons. */
+.translate-setup-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.translate-setup-hint-action {
+  appearance: none;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+
 /* Disabled Translate: neutral grey rather than faded teal, which looked just
    like the (enabled) soft-teal Paste & translate button next to it. */
 .primary-button:disabled {

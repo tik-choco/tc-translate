@@ -133,7 +133,8 @@ test('the welcome step keeps the sample and opens language help within the setup
   render(h(Onboarding, {
     nativeLanguage: 'Japanese',
     onNativeLanguageChange: () => {},
-    settings: { providers: [] },
+    settings: { providers: [], baseUrl: '', apiKey: '', model: '' },
+    reusableConnections: [],
     onApplyConnection: () => {},
     onClose: (step) => closedSteps.push(step),
     returnFocus: { current: null },

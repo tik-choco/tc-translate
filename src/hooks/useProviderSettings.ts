@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'preact/hooks'
-import { resolveModel } from '@tik-choco/mistai/llm-config'
+import { resolveModel, type ModelRefV1 } from '@tik-choco/mistai/llm-config'
 import type { LlmSettingsLocalAdapter, useLlmConfig } from '@tik-choco/mistai/preact'
 import { loadSettings, saveSettings } from '../lib/storage'
 import type { LocalProviderSettings, PerformanceMode, ProviderSettings } from '../types'
@@ -29,5 +29,9 @@ export function useProviderSettings(state: ReturnType<typeof useLlmConfig>) {
     }
   }, [local, state.config])
   function setPerformanceMode(mode: PerformanceMode) { persist({ ...localRef.current, performanceMode: mode }) }
-  return { settings, localSettings, setPerformanceMode }
+  function setTranslationModel({ providerId, model }: ModelRefV1) {
+    const current = localRef.current
+    persist({ ...current, tasks: { ...current.tasks, default: { ...current.tasks.default, ref: { providerId, model } } } })
+  }
+  return { settings, localSettings, setPerformanceMode, setTranslationModel }
 }
