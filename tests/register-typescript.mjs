@@ -23,6 +23,10 @@ export function load(url, context, nextLoad) {
   if (pathname.endsWith('.css')) {
     return { format: 'module', source: 'export {}', shortCircuit: true }
   }
+  // Vite imports JSON without the import attribute Node requires.
+  if (pathname.endsWith('.json')) {
+    return { format: 'module', source: `export default ${readFileSync(new URL(url), 'utf8')}`, shortCircuit: true }
+  }
   if (/\.tsx?$/.test(pathname)) {
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), 'utf8'), {
       compilerOptions: {
