@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { translateKanji } from '../src/features/kanji/kanjiConversion.ts'
+import { glyphFixes, mergedForms } from '../src/features/kanji/mergedForms.ts'
 import { toPinyinRuby, toZhuyinRuby } from '../src/features/kanji/pinyinZhuyin.ts'
 
 function assertForms(rows) {
@@ -85,4 +86,86 @@ test('readings follow the converted 系', () => {
   assert.equal(readings(toZhuyinRuby(translateKanji('zh-TW', '分散系統')))[2], 'ㄒㄧ`')
   // Simplified input reaches the pinyin row untouched.
   assert.deepEqual(toPinyinRuby(translateKanji('zh-CN', '联系')), toPinyinRuby('联系'))
+})
+
+function assertFromSimplified(rows) {
+  assertForms(rows.map(([source, tw, ja]) => [source, source, tw, ja]))
+}
+
+test('Simplified characters that merged several others follow the word', () => {
+  assertFromSimplified([
+    ['发展', '發展', '発展'],
+    ['头发', '頭髮', '頭髪'],
+    ['干部', '幹部', '幹部'],
+    ['干净', '乾淨', '乾浄'],
+    ['干涉', '干涉', '干渉'],
+    ['这里', '這裡', '這裏'],
+    ['公里', '公里', '公里'],
+    ['以后', '以後', '以後'],
+    ['皇后', '皇后', '皇后'],
+    ['面包', '麵包', '麺包'],
+    ['方面', '方面', '方面'],
+    ['台风', '颱風', '台風'],
+    ['电台', '電台', '電台'],
+    ['只有', '只有', '只有'],
+    ['三只猫', '三隻貓', '三隻猫'],
+    ['复杂', '複雜', '複雑'],
+    ['恢复', '恢復', '恢復'],
+    ['答复', '答覆', '答覆'],
+    ['钟表', '鐘錶', '鐘表'],
+    ['历史', '歷史', '歴史'],
+    ['日历', '日曆', '日暦'],
+    ['机器', '機器', '機器'],
+    ['斗争', '鬥爭', '闘争'],
+    ['北斗', '北斗', '北斗'],
+  ])
+})
+
+test('the longest word wins over one that straddles a boundary', () => {
+  assertFromSimplified([
+    ['市长发表', '市長發表', '市長発表'],
+    ['开发式', '開發式', '開発式'],
+    ['不能干涉', '不能干涉', '不能干渉'],
+    ['饼干不好', '餅乾不好', '餅乾不好'],
+    ['三天后', '三天後', '三天後'],
+    ['见面条件', '見面條件', '見面条件'],
+    ['舞台风格', '舞台風格', '舞台風格'],
+    ['中国制度', '中國制度', '中国制度'],
+    ['四周年', '四週年', '四週年'],
+    ['很困难', '很困難', '很困難'],
+    ['头发和发展', '頭髮和發展', '頭髪和発展'],
+  ])
+})
+
+test('Traditional and Japanese input keeps characters that are already right', () => {
+  assertForms([
+    ['國會後面的里長', '国会后面的里长', '國會後面的里長', '国会後面的里長'],
+    ['幹部機械', '干部机械', '幹部機械', '幹部機械'],
+    ['日本語の机', '日本语の机', '日本語の机', '日本語の机'],
+    ['髪型と発展', '发型と发展', '髮型と發展', '髪型と発展'],
+    ['裏と表', '里と表', '裏と表', '裏と表'],
+    // Characters Japanese merged as well still follow the word.
+    ['余りと台風', '余りと台风', '餘りと颱風', '余りと台風'],
+  ])
+  // Each line is judged by its own script.
+  assert.equal(translateKanji('zh-TW', '日本語の机\n计算机\n联系'), '日本語の机\n計算機\n聯繫')
+})
+
+test('characters listed in several rows use their usual form', () => {
+  assert.equal(translateKanji('zh-TW', '说为强众监扬册绿录'), '說為強眾監揚冊綠錄')
+  assert.equal(translateKanji('ja', '说为强众监扬册绿录'), '説為強衆監揚冊緑録')
+})
+
+test('the word table is well formed', () => {
+  for (const [char, forms] of Object.entries(mergedForms)) {
+    const seen = new Set()
+    for (const word of Object.values(forms).flatMap((words) => words.split(/\s+/).filter(Boolean))) {
+      assert.ok(word.includes(char), `${word} does not contain ${char}`)
+      assert.ok(!seen.has(word), `${word} is listed twice for ${char}`)
+      seen.add(word)
+    }
+  }
+  for (const pairs of Object.values(glyphFixes)) {
+    for (const pair of pairs.trim().split(/\s+/)) assert.equal(Array.from(pair).length, 2, pair)
+  }
 })
