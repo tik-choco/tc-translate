@@ -156,6 +156,24 @@ test('characters listed in several rows use their usual form', () => {
   assert.equal(translateKanji('ja', '说为强众监扬册绿录'), '説為強衆監揚冊緑録')
 })
 
+test('研 stays the standard form, and its variant 硏 is read as 研', () => {
+  assertForms([
+    ['學習與研究', '学习与研究', '學習與研究', '学習与研究'],
+    ['学习与研究', '学习与研究', '學習與研究', '学習与研究'],
+    ['研究', '研究', '研究', '研究'],
+    ['硏究', '研究', '研究', '研究'],
+    // Words containing 研 still decide the form of the character next to it.
+    ['研制', '研制', '研製', '研製'],
+    ['研发', '研发', '研發', '研発'],
+    ['研究系统和关系', '研究系统和关系', '研究系統和關係', '研究系統和関係'],
+  ])
+  assert.deepEqual(readings(toPinyinRuby(translateKanji('zh-CN', '學習與研究'))), ['xué', 'xí', 'yǔ', 'yán', 'jiū'])
+  assert.deepEqual(
+    readings(toZhuyinRuby(translateKanji('zh-TW', '學習與研究'))),
+    readings(toZhuyinRuby('學習與研究')),
+  )
+})
+
 test('the word table is well formed', () => {
   for (const [char, forms] of Object.entries(mergedForms)) {
     const seen = new Set()

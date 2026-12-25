@@ -286,6 +286,8 @@ export const mergedForms: Record<string, Record<string, string>> = {
 /**
  * `source target` pairs that replace what kanji-map.json gives for characters it
  * lists in more than one row, where its last row is not the usual form.
+ * 硏 is listed in one row only: it is a variant of 研 in Taiwan and China alike,
+ * so both characters give the standard 研.
  * Forms in mergedForms that are missing here stay as they are in Taiwan and Japan.
  */
 export const glyphFixes: Record<'ja' | 'zh-TW' | 'zh-CN', string> = {
@@ -293,7 +295,7 @@ export const glyphFixes: Record<'ja' | 'zh-TW' | 'zh-CN', string> = {
     个個 伪偽 偽偽 册冊 冊冊 埙塤 么麼 麽麼 强強 強強 悫愨 扬揚 捣搗 胧朧 栅柵 柵柵 枪槍 橹櫓 蘖蘖 棂櫺
     沩溈 为為 為為 焰焰 产產 産產 妫媯 岽崠 麻麻 监監 众眾 绝絕 絶絕 绦絛 绿綠 緑綠 绱緔 缚縛 钵缽 骂罵
     说說 説說 谣謠 謡謠 赃贓 刨刨 钽鉭 铣銑 锐銳 鋭銳 录錄 録錄 锤錘 阅閱 閲閱 鸡雞 鶏雞 颓頹 颜顏 顔顏
-    骞騫 鲇鮎 鳌鰲 凫鳧 鹚鶿 頴穎 緒緒 衛衛 餅餅 発發 髪髮 闘鬥`,
+    骞騫 鲇鮎 鳌鰲 凫鳧 鹚鶿 頴穎 緒緒 衛衛 餅餅 発發 髪髮 闘鬥 研研 硏研`,
   ja: `
     萬万 於于 豐豊 丰豊 餘余 黨党 劃画 佔占 歷歴 曆暦 釐厘 參参 蔘参 發発 髮髪 颱台 檯台 迴回 團団 糰団 罈壇
     囌蘇 盡尽 儘尽 侷局 嶽岳 佈布 蓆席 幷并 廣広 彌弥 瀰弥 當当 噹当 綵彩 徵徴 徑径 逕径 唸念 卹恤 惡悪
@@ -303,5 +305,5 @@ export const glyphFixes: Record<'ja' | 'zh-TW' | 'zh-CN', string> = {
   'zh-CN': `
     餘余 余余 夥伙 藉借 昇升 蔘参 衕同 譁哗 甯宁 傢家 嚐尝 鉅巨 蓆席 幷并 逕径 癒愈 紮扎 託托 摺折 柺拐
     捱挨 蒐搜 崑昆 麴曲 盃杯 慾欲 譭毁 瀋沈 濬浚 菸烟 燻熏 俬私 餬糊 羶膻 蹟迹 鍾钟 鵰雕 藝艺 芸芸
-    幺幺 麼么 麽么 懍懔 獮狝 矓眬 絳绛 鉋刨 鎔熔 頴颖 鬭斗 闘斗 髪发 緒绪`,
+    幺幺 麼么 麽么 懍懔 獮狝 矓眬 絳绛 鉋刨 鎔熔 頴颖 鬭斗 闘斗 髪发 緒绪 研研 硏研`,
 }
