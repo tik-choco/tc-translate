@@ -161,6 +161,41 @@ test('characters listed in several rows use their usual form', () => {
   assert.equal(translateKanji('ja', '说为强众监扬册绿录'), '説為強衆監揚冊緑録')
 })
 
+test('one-to-one variants use the common standard form in all three regions', () => {
+  // Variant → standard in 通用规范汉字表 and Taiwan's 常用國字標準字體表.
+  // The Japanese column already contains the shared form.
+  const pairs = '卽即 吿告 姸妍 尙尚 屛屏 愼慎 敎教 槪概 淸清 甁瓶 眞真 逬迸 郞郎 靑青 飜翻'
+  for (const [variant, standard] of pairs.split(' ')) {
+    assertForms([
+      [variant, standard, standard, standard],
+      [standard, standard, standard, standard],
+    ])
+  }
+  // 真 must also match the word that selects 蹟 over 跡.
+  assertForms([['眞迹', '真迹', '真蹟', '真蹟']])
+})
+
+test('Japanese uses the Jōyō form shared with Taiwan on these one-to-one rows', () => {
+  // Japanese previously used the Simplified form. 淵 is a jinmeiyō kanji.
+  const pairs = '夢梦 恥耻 掛挂 棄弃 決决 況况 涼凉 淵渊 猶犹 砲炮 糧粮 網网 脈脉 蓋盖 詠咏 韻韵'
+  for (const [standard, simplified] of pairs.split(' ')) {
+    assertForms([
+      [simplified, simplified, standard, standard],
+      [standard, simplified, standard, standard],
+    ])
+  }
+  // These Japanese variants remain valid inputs alongside both Chinese forms.
+  for (const [variant, standard, simplified] of ['篭籠笼', '貭質质']) {
+    for (const source of [variant, standard, simplified]) {
+      assertForms([[source, simplified, standard, standard]])
+    }
+  }
+  assertForms([
+    ['干粮', '干粮', '乾糧', '乾糧'],
+    ['网游', '网游', '網遊', '網遊'],
+  ])
+})
+
 test('研 stays the standard form, and its variant 硏 is read as 研', () => {
   assertForms([
     ['學習與研究', '学习与研究', '學習與研究', '学習与研究'],
