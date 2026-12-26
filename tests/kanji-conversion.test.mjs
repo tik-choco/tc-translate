@@ -143,7 +143,6 @@ test('the longest word wins over one that straddles a boundary', () => {
 
 test('Traditional and Japanese input keeps characters that are already right', () => {
   assertForms([
-    ['冊', '册', '冊', '冊'],
     ['國會後面的里長', '国会后面的里长', '國會後面的里長', '国会後面的里長'],
     ['幹部機械', '干部机械', '幹部機械', '幹部機械'],
     ['日本語の机', '日本语の机', '日本語の机', '日本語の机'],
@@ -154,6 +153,24 @@ test('Traditional and Japanese input keeps characters that are already right', (
   ])
   // Each line is judged by its own script.
   assert.equal(translateKanji('zh-TW', '日本語の机\n计算机\n联系'), '日本語の机\n計算機\n聯繫')
+})
+
+test('duplicate rows normalize standard and variant inputs to the same regional forms', () => {
+  for (const [cn, tw, ja, variant] of [
+    ['册', '冊', '冊'],
+    ['戏', '戲', '戯', '戱'],
+    ['叙', '敘', '叙', '敍'],
+    ['绪', '緒', '緒', '緖'],
+    ['卫', '衛', '衛', '衞'],
+    ['镇', '鎮', '鎮', '鎭'],
+    ['颠', '顛', '顛', '顚'],
+    ['饮', '飲', '飲', '飮'],
+    ['饼', '餅', '餅', '餠'],
+  ]) {
+    for (const source of new Set([cn, tw, ja, variant].filter(Boolean))) {
+      assertForms([[source, cn, tw, ja]])
+    }
+  }
 })
 
 test('characters listed in several rows use their usual form', () => {
