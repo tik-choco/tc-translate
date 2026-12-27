@@ -1,8 +1,8 @@
 import { createRoomConsumers, formatMistaiError, MESSAGES_JA } from '@tik-choco/mistai'
-import { createSharedMistNode } from './mistNodeShared'
+import { createSharedMistaiNode, currentNodeId, NODE_ID_STORAGE_KEY } from './mistNodeShared'
 
-export const NODE_ID_STORAGE_KEY = 'tc-translate-mistllm-node-id-v1'
-export const rooms = createRoomConsumers(createSharedMistNode, {
+export const rooms = createRoomConsumers(id => createSharedMistaiNode(id), {
+  nodeId: currentNodeId(),
   nodeIdStorageKey: NODE_ID_STORAGE_KEY, requestTimeoutMs: 120_000, providerWaitTimeoutMs: 30_000,
   retry: true,
 })

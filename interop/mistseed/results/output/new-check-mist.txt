@@ -1,0 +1,11 @@
+$ npm run check:mist
+
+> tc-translate@0.0.0 check:mist
+> node scripts/check-mist-versions.mjs
+
+ok   @tik-choco/mistseed: pinned 0.4.3, installed 0.4.3
+ok   @tik-choco/mistai: pinned 0.11.0, installed 0.11.0
+ok   @tik-choco/mistlib: pinned 0.8.0-beta.6, installed 0.8.0-beta.6
+ok   @tik-choco/mistlib-web: pinned 0.3.1-beta.7, installed 0.3.1-beta.7
+ok   @tik-choco/mistlib-mcp: pinned 0.2.0, installed 0.2.0
+[exit code 0]

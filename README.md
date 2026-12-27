@@ -13,8 +13,12 @@ npm install
 npm run dev
 ```
 
-The mistlib engine and JS wrapper come from npm (`@tik-choco/mistlib` and
-`@tik-choco/mistlib-web`). See `.env.example` for local engine development.
+AI rooms, MCP rooms and storage share one P2P node from `@tik-choco/mistseed`
+(0.4.3). mistseed and its mistai, mistlib, mistlib-web and mistlib-mcp are pinned
+to exact versions, also for the published site; update them together. Run
+`npm run check:mist` to verify that each is installed once at its pinned version.
+See `.env.example` for local engine development, and
+[interop/mistseed](interop/mistseed/README.md) for the check with real browsers.
 
 ## Usage
 

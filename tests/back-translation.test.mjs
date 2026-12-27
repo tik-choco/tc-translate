@@ -30,8 +30,10 @@ test('late back-check results and errors are discarded when the translation chan
   const unexpectedNetwork = () => assert.fail('Unexpected network access')
   t.mock.method(globalThis, 'fetch', unexpectedNetwork)
   mockSource('lib/mistNodeShared', {
-    createSharedMistNode: unexpectedNetwork,
-    ensureSharedMistNodeReady: unexpectedNetwork,
+    createSharedMistaiNode: unexpectedNetwork,
+    ensureNode: unexpectedNetwork,
+    currentNodeId: () => 'test-node',
+    NODE_ID_STORAGE_KEY: 'test-node-id',
   })
   mockSource('hooks/useHistoryPanel', { useHistoryPanel: () => ({ history, updateHistory: () => {} }) })
   mockSource('lib/api', {

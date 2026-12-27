@@ -1,0 +1,526 @@
+{
+  "ok": true,
+  "startedAt": "2026-12-27T23:37:56.228Z",
+  "finishedAt": "2026-12-27T23:38:47.403Z",
+  "environment": {
+    "node": "v22.22.1",
+    "npm": "9.2.0",
+    "platform": "linux x64",
+    "playwrightCore": "1.65.2",
+    "scripts": {
+      "run.mjs": "045e63da375f5b1e83a179338a19be8dd99f68ff51780e9f89f17810eff9ea9d",
+      "browser.mjs": "9c27ff2e8980e29dbc429840c0935f5199438e727dacfb404898d76004013f50",
+      "gateway/index.html": "27eb1d11e36539bb8514e51add9f3f65d1c946121843f71bf45f5c2aa0881d0e",
+      "gateway/gateway.js": "cdc6b5a12d65036e867135d7b29ae2874d84ffac3a8430617d7bc4608f776503"
+    }
+  },
+  "commands": [
+    {
+      "version": "new",
+      "command": "npm run build",
+      "exitCode": 0,
+      "ms": 3439,
+      "log": "output/new-build.txt",
+      "sha256": "8c6c6280fc7524b6d7fc9a7c7eb0663573ea5b91686670261ce8dcd63cf024a5"
+    },
+    {
+      "version": "new",
+      "command": "npm run check:mist",
+      "exitCode": 0,
+      "ms": 378,
+      "log": "output/new-check-mist.txt",
+      "sha256": "c784e00675b0bca3900353f7c0f03df2f343fa8920fff630480540f420d3d0f8"
+    },
+    {
+      "version": "new",
+      "command": "npm ci",
+      "exitCode": 0,
+      "ms": 1963,
+      "log": "output/new-npm-ci.txt",
+      "sha256": "3d3f6a9dd255f5ee0b5ea5ba0634f84a92820b3f20df4a354bea8966c82d7ba4"
+    },
+    {
+      "version": "new",
+      "command": "npm ls @tik-choco/mistseed @tik-choco/mistai @tik-choco/mistlib @tik-choco/mistlib-web @tik-choco/mistlib-mcp",
+      "exitCode": 0,
+      "ms": 322,
+      "log": "output/new-npm-ls.txt",
+      "sha256": "cc7722a5474fc2b3f481fc085da0d9a5bcd8d16ba8e48c26e93938ac832e5922"
+    },
+    {
+      "version": "new",
+      "command": "npm run test",
+      "exitCode": 0,
+      "ms": 2637,
+      "log": "output/new-test.txt",
+      "sha256": "c2c920d3c524916fe53399990373d182957c024419db296b94ab529cc27491d8"
+    },
+    {
+      "version": "old",
+      "command": "npm run build",
+      "exitCode": 0,
+      "ms": 3426,
+      "log": "output/old-build.txt",
+      "sha256": "351b40e7523ac8673d035a49ddaaa6c95c7d050af426cb7767707736c8332da7"
+    },
+    {
+      "version": "old",
+      "command": "npm ci",
+      "exitCode": 0,
+      "ms": 1763,
+      "log": "output/old-npm-ci.txt",
+      "sha256": "dbd4846a6db9be59551a636fb55005e0297f7d56538c02bb61813c80f79a91cf"
+    }
+  ],
+  "versions": {
+    "old": {
+      "commit": "a8ae2a5622590b20fd02cef3e26fb974845e49ab",
+      "objects": {
+        ".env.example": "7e6ed8234fc8abe8f8baac67fe91230bf15a7ab5",
+        ".github": "07d3b80b9fad62355bdaecb81a368dedec4e8c90",
+        ".gitignore": "de1f78f788fda9bed94ee0e145ea7315adfd7890",
+        ".npmrc": "72f4adcbf43ec68925c6b8326bd7ebdbf57a47c2",
+        "README.ja.md": "80d5b8806bdae5458660548ff94aa7adb0afff72",
+        "README.md": "fa1d3d0aad659b02b8912ec6a7f6449411a4cb5a",
+        "README.zh.md": "cca9240dce5f3252e1e3bbb68960a28a8d924937",
+        "index.html": "a9f05bf6bd9bfb6a32bb300359e30665da6c1875",
+        "package-lock.json": "a25ba6e0d2f22ff9e960ff84b8399c0ce365f6d2",
+        "package.json": "decde806852420cf5a5153c17f3754ae50d55cc8",
+        "public": "119599570f0d03a09a7a892e5c612a84f665b23c",
+        "scripts": "93a6e2a6c019ee3011e934a7efdf602104266177",
+        "src": "3ade271fc66e3daf58ddb20978bc7918f2374ce1",
+        "tests": "26fe25bacbc7779adf6e45774950a56b51a31279",
+        "tsconfig.app.json": "3da4d46f8f00dd2e638ebf89bba514a2bc1ada3a",
+        "tsconfig.json": "1ffef600d959ec9e396d5a260bd3f5b927b2cef8",
+        "tsconfig.node.json": "d3c52ea64c6cd6bad118474410f5322f48e257a6",
+        "vite.config.ts": "8f3a881666d619a52daebcd10100fded1abfb4da"
+      },
+      "dist": {
+        "apple-touch-icon.png": "61fa5e334fb406c0989a8933e1934f51739280bafea31e2fd1e5cc27eb0cd842",
+        "assets/KanjiConverterPanel-BPo2Zzc_.js": "5f7f56006e93328dd4195ab04ce753c221bb02aaf4956eda58634d66543425fc",
+        "assets/KanjiConverterPanel-BijljJPs.css": "5eada76f198e6938af216cb976cb0da5da0a90b39c2ef4e9791211d6e650d0c9",
+        "assets/ReplyPanel-DbGrMAA8.js": "c5a3e26c0e094ccc8d2913b36e9d2e28042dfaab85b1650b2704d4cb17b1358b",
+        "assets/ReplyPanel-DjHG-5aL.css": "c6f45ca472034152f510a5c9e10018d82c982fd8e2ddbb2df3dc84bd614c8666",
+        "assets/TranscribePanel-0LkAiqpt.css": "c12c9f12555d212ac8156fed5cd7ff24196a2cb568995190cf2946dc65c84fd7",
+        "assets/TranscribePanel-BFZMllkz.js": "0ce6f920ae20e1d4ae1b1715dd07991abba8684fdc4381704c4fe3a86a6664c3",
+        "assets/audioConvert-7kQrHH8M.js": "3c5fda43e4f59023991c6bbb396f5bcf38eed2b7d07c8c3f86039375b4a0f6fd",
+        "assets/index-COeX7AbG.css": "e24c4de2226e820e561020b1310d045e6562946c3056d2ac812d1509836b0338",
+        "assets/index-DQBsGZsz.js": "7da92c5b34012db391171cc761a60e5f5e91aac3ea7f2bfcbc364d57006fdc8d",
+        "assets/mistlib_wasm_bg-Djay8eI1.wasm": "f78bee8a8034b45ddce222847291faf7973952dc1135b905e30a73d5df6b588a",
+        "assets/noise_wasm_bg-C49MifiP.wasm": "6278b1872eb942928a59751de107be9836a6b9a819295531fac4756ae0c4d46e",
+        "assets/pdf-B83sFszA.js": "c2258c7545e09f33b29a99eb8c16fa763fc07d3361a4207f3acc7aed83f04d27",
+        "assets/pdf.worker.min-C8Ts8bNu.js": "4ec90201b2c847d81e8ec736624e5d168a888b09f89e159d70f10e06c2a743c6",
+        "assets/pdf.worker.min-CHFwMXne.mjs": "0613f41490dd6aaceed7a93fbbd38c85e6d6aa60474b6588c6e7709cfbe18cb3",
+        "favicon.png": "7c29c2f55a042f017a2bc015b2e17844a7e9d148364a339232329791da9daea4",
+        "favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+        "icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+        "index.html": "ec37c2c0b30515fbd888e587f4b0f41485d9b97f3b89f176ed3fc24c42bf2e6c",
+        "pwa-192x192.png": "b00dc804f5f73029d79337d9ffeae3e37844b5d145ca3dc987a7d0d327dd55fc",
+        "pwa-512x512.png": "5983aca2f3fb347959595334848e6b32295722569751c5edea752939b5192c3f"
+      }
+    },
+    "new": {
+      "filesOnTopOf": "a8ae2a5622590b20fd02cef3e26fb974845e49ab",
+      "objects": {
+        ".env.example": "7e6ed8234fc8abe8f8baac67fe91230bf15a7ab5",
+        ".github": "668ea776942fa64a4fa37f3b64e6cfb80c36f199",
+        ".gitignore": "de1f78f788fda9bed94ee0e145ea7315adfd7890",
+        "README.ja.md": "b665c5d110a54464f6b04e8656582e77cb1e5304",
+        "README.md": "353968bd32b5294f7feb526db594a274efc2cf4b",
+        "README.zh.md": "38a109a95bc3e899ceb3ffe4fdcf8ac6fad82ea3",
+        "index.html": "a9f05bf6bd9bfb6a32bb300359e30665da6c1875",
+        "package-lock.json": "f99b5243672c6f18da812d63f30404a6df9dc79b",
+        "package.json": "ad72bb299b0f2eefa5ee9badaa0f244bd5776199",
+        "public": "119599570f0d03a09a7a892e5c612a84f665b23c",
+        "scripts": "3294bb1f85ec81cc10fe147ceb1d47663bbc2f44",
+        "src": "cb3b898c9621b1ec62609aa395df3a512dcc1a37",
+        "tests": "240330cf26eb684e6f5d79953ecb300806f6c6e0",
+        "tsconfig.app.json": "3da4d46f8f00dd2e638ebf89bba514a2bc1ada3a",
+        "tsconfig.json": "1ffef600d959ec9e396d5a260bd3f5b927b2cef8",
+        "tsconfig.node.json": "d3c52ea64c6cd6bad118474410f5322f48e257a6",
+        "vite.config.ts": "8f3a881666d619a52daebcd10100fded1abfb4da"
+      },
+      "dist": {
+        "apple-touch-icon.png": "61fa5e334fb406c0989a8933e1934f51739280bafea31e2fd1e5cc27eb0cd842",
+        "assets/KanjiConverterPanel-BeA97mkN.js": "da468a1567a9dd11f32cd07762927ec4442d14d41cd6341531ad0921d2d3643c",
+        "assets/KanjiConverterPanel-BijljJPs.css": "5eada76f198e6938af216cb976cb0da5da0a90b39c2ef4e9791211d6e650d0c9",
+        "assets/ReplyPanel-CR_XcKqS.js": "b6b8d2fc10e879d72ec7d329cfcc20331147e246ea9571696a2d99b21dfe4d51",
+        "assets/ReplyPanel-DjHG-5aL.css": "c6f45ca472034152f510a5c9e10018d82c982fd8e2ddbb2df3dc84bd614c8666",
+        "assets/TranscribePanel-0LkAiqpt.css": "c12c9f12555d212ac8156fed5cd7ff24196a2cb568995190cf2946dc65c84fd7",
+        "assets/TranscribePanel-CSBB7sK0.js": "5e7c6cf8fbd186f34251ade144867310b4575d7de6984e3ce51dca69737986da",
+        "assets/audioConvert-7kQrHH8M.js": "3c5fda43e4f59023991c6bbb396f5bcf38eed2b7d07c8c3f86039375b4a0f6fd",
+        "assets/index-COeX7AbG.css": "e24c4de2226e820e561020b1310d045e6562946c3056d2ac812d1509836b0338",
+        "assets/index-D8LTfH_z.js": "12f1f2d0856bd45c5cac161b4b04acfd47ccfe83e711d0d6b21632b9561bd2f2",
+        "assets/mistlib-web-C1A8CSwk.js": "fc9b237dbb955b4e3415d2bce38d239be0f2ae0bc28a9d50de750d9762a3a9f1",
+        "assets/mistlib_wasm_bg-Djay8eI1.wasm": "f78bee8a8034b45ddce222847291faf7973952dc1135b905e30a73d5df6b588a",
+        "assets/noise_wasm_bg-C49MifiP.wasm": "6278b1872eb942928a59751de107be9836a6b9a819295531fac4756ae0c4d46e",
+        "assets/pdf-o9HGaP7c.js": "4907f1acb222075aeda7ab4921a93887537beaddc1f5fabb55551c297088edc4",
+        "assets/pdf.worker.min-C8Ts8bNu.js": "4ec90201b2c847d81e8ec736624e5d168a888b09f89e159d70f10e06c2a743c6",
+        "assets/pdf.worker.min-CHFwMXne.mjs": "0613f41490dd6aaceed7a93fbbd38c85e6d6aa60474b6588c6e7709cfbe18cb3",
+        "favicon.png": "7c29c2f55a042f017a2bc015b2e17844a7e9d148364a339232329791da9daea4",
+        "favicon.svg": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+        "icons.svg": "b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a",
+        "index.html": "5771421d7ca990816da69012ebeff7a0551f16e91ae1257b006bdb35e76d4478",
+        "pwa-192x192.png": "b00dc804f5f73029d79337d9ffeae3e37844b5d145ca3dc987a7d0d327dd55fc",
+        "pwa-512x512.png": "5983aca2f3fb347959595334848e6b32295722569751c5edea752939b5192c3f"
+      }
+    }
+  },
+  "browser": {
+    "ok": true,
+    "chromium": "159.0.8154.6",
+    "scenarios": [
+      {
+        "name": "consumer old, provider old",
+        "ok": true,
+        "steps": [
+          {
+            "step": "AI answer through the room",
+            "ok": true,
+            "ms": 1956
+          },
+          {
+            "step": "the consumer leaves the room",
+            "ok": true,
+            "ms": 110
+          },
+          {
+            "step": "the consumer enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9855
+          },
+          {
+            "step": "the provider leaves the room",
+            "ok": true,
+            "ms": 103
+          },
+          {
+            "step": "the provider enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9839
+          },
+          {
+            "step": "the consumer reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9801
+          },
+          {
+            "step": "the provider reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9785
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "consumer old, provider new",
+        "ok": true,
+        "steps": [
+          {
+            "step": "AI answer through the room",
+            "ok": true,
+            "ms": 1965
+          },
+          {
+            "step": "the consumer leaves the room",
+            "ok": true,
+            "ms": 106
+          },
+          {
+            "step": "the consumer enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9741
+          },
+          {
+            "step": "the provider leaves the room",
+            "ok": true,
+            "ms": 6
+          },
+          {
+            "step": "the provider enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9838
+          },
+          {
+            "step": "the consumer reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9886
+          },
+          {
+            "step": "the provider reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9780
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "consumer new, provider old",
+        "ok": true,
+        "steps": [
+          {
+            "step": "AI answer through the room",
+            "ok": true,
+            "ms": 2162
+          },
+          {
+            "step": "the consumer leaves the room",
+            "ok": true,
+            "ms": 104
+          },
+          {
+            "step": "the consumer enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9751
+          },
+          {
+            "step": "the provider leaves the room",
+            "ok": true,
+            "ms": 104
+          },
+          {
+            "step": "the provider enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9836
+          },
+          {
+            "step": "the consumer reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9982
+          },
+          {
+            "step": "the provider reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9787
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "consumer new, provider new",
+        "ok": true,
+        "steps": [
+          {
+            "step": "AI answer through the room",
+            "ok": true,
+            "ms": 2744
+          },
+          {
+            "step": "the consumer leaves the room",
+            "ok": true,
+            "ms": 104
+          },
+          {
+            "step": "the consumer enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9336
+          },
+          {
+            "step": "the provider leaves the room",
+            "ok": true,
+            "ms": 103
+          },
+          {
+            "step": "the provider enters again and the consumer gets an answer",
+            "ok": true,
+            "ms": 9341
+          },
+          {
+            "step": "the consumer reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9279
+          },
+          {
+            "step": "the provider reloads, returns by itself, and the consumer gets an answer",
+            "ok": true,
+            "ms": 9775
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "AI room and MCP room together: consumer new, provider old",
+        "ok": true,
+        "steps": [
+          {
+            "step": "the app answers in the AI room and is paired with the gateway in the MCP room",
+            "ok": true,
+            "ms": 4879
+          },
+          {
+            "step": "an MCP tool and the user get their own AI answers at the same time",
+            "ok": true,
+            "ms": 885
+          },
+          {
+            "step": "leaving the AI room keeps the MCP session",
+            "ok": true,
+            "ms": 112
+          },
+          {
+            "step": "entering the AI room again brings answers, on the same MCP session",
+            "ok": true,
+            "ms": 12261
+          },
+          {
+            "step": "unpairing leaves the MCP room and keeps the AI room",
+            "ok": true,
+            "ms": 1113
+          },
+          {
+            "step": "pairing again works",
+            "ok": true,
+            "ms": 9816
+          },
+          {
+            "step": "after a reload both rooms come back by themselves",
+            "ok": true,
+            "ms": 9743
+          },
+          {
+            "step": "no message arrived in the wrong room",
+            "ok": true,
+            "ms": 0,
+            "detail": "[{\"room\":\"mcp\",\"mcp\":24},{\"room\":\"ai\",\"other\":5},{\"room\":\"mcp\",\"mcp\":4},{\"room\":\"mcp\",\"mcp\":4}]"
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "AI room and MCP room together: consumer new, provider new",
+        "ok": true,
+        "steps": [
+          {
+            "step": "the app answers in the AI room and is paired with the gateway in the MCP room",
+            "ok": true,
+            "ms": 3578
+          },
+          {
+            "step": "an MCP tool and the user get their own AI answers at the same time",
+            "ok": true,
+            "ms": 856
+          },
+          {
+            "step": "leaving the AI room keeps the MCP session",
+            "ok": true,
+            "ms": 112
+          },
+          {
+            "step": "entering the AI room again brings answers, on the same MCP session",
+            "ok": true,
+            "ms": 11368
+          },
+          {
+            "step": "unpairing leaves the MCP room and keeps the AI room",
+            "ok": true,
+            "ms": 1100
+          },
+          {
+            "step": "pairing again works",
+            "ok": true,
+            "ms": 9948
+          },
+          {
+            "step": "after a reload both rooms come back by themselves",
+            "ok": true,
+            "ms": 9925
+          },
+          {
+            "step": "no message arrived in the wrong room",
+            "ok": true,
+            "ms": 1,
+            "detail": "[{\"room\":\"mcp\",\"mcp\":24},{\"room\":\"ai\",\"other\":5},{\"room\":\"mcp\",\"mcp\":4},{\"room\":\"mcp\",\"mcp\":4}]"
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "update from old to new on the same origin",
+        "ok": true,
+        "steps": [
+          {
+            "step": "the old build saves settings, a pairing and a history whose text is only in CIDs",
+            "ok": true,
+            "ms": 4674,
+            "detail": "bafyreifpfdm2gnhxmtp6bvknxvq7t4isgkrfmutyidmlov56bkgegwa33a, bafyreifnz3x2lm54qj5ni3guv7le6brmitezk2xq4sdw32p7ijhsrjt274"
+          },
+          {
+            "step": "the new build shows the same history and changes none of the saved records",
+            "ok": true,
+            "ms": 266
+          },
+          {
+            "step": "it reconnects to the gateway with the old pairing, under a new node ID",
+            "ok": true,
+            "ms": 715
+          },
+          {
+            "step": "it gets an answer from the old provider",
+            "ok": true,
+            "ms": 820
+          },
+          {
+            "step": "the updated provider keeps its sharing settings and answers",
+            "ok": true,
+            "ms": 1395
+          },
+          {
+            "step": "the new build reads the old history with every other browser closed",
+            "ok": true,
+            "ms": 442
+          },
+          {
+            "step": "control: a browser with the same records but without the blocks cannot show the text",
+            "ok": true,
+            "ms": 5241
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      },
+      {
+        "name": "two tabs of one browser, new",
+        "ok": true,
+        "steps": [
+          {
+            "step": "each tab is its own peer and gets its own answers",
+            "ok": true,
+            "ms": 3909
+          },
+          {
+            "step": "nothing but the app and the local relays was reached, with one engine per page",
+            "ok": true,
+            "ms": 0
+          }
+        ]
+      }
+    ]
+  }
+}

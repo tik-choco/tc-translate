@@ -1,0 +1,588 @@
+$ npm run test
+
+> tc-translate@0.0.0 test
+> node --import ./tests/register-typescript.mjs --experimental-test-module-mocks --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: history is read-only, sorted, bounded and filtered across text and language
+ok 1 - history is read-only, sorted, bounded and filtered across text and language
+  ---
+  duration_ms: 2.705813
+  type: 'test'
+  ...
+# Subtest: text requires approval, displays the destination and character count, propagates signal and returns only text
+ok 2 - text requires approval, displays the destination and character count, propagates signal and returns only text
+  ---
+  duration_ms: 0.781808
+  type: 'test'
+  ...
+# Subtest: approval preserves full source text and normalized explicit languages; summary is Unicode-safe
+ok 3 - approval preserves full source text and normalized explicit languages; summary is Unicode-safe
+  ---
+  duration_ms: 0.273226
+  type: 'test'
+  ...
+# Subtest: denial, unset LLM, changed destination or changed arguments never send text
+ok 4 - denial, unset LLM, changed destination or changed arguments never send text
+  ---
+  duration_ms: 0.47589
+  type: 'test'
+  ...
+# Subtest: cancellation is checked before and after asynchronous work
+ok 5 - cancellation is checked before and after asynchronous work
+  ---
+  duration_ms: 0.527667
+  type: 'test'
+  ...
+# Subtest: configuration modified in place during confirmation requires new approval
+ok 6 - configuration modified in place during confirmation requires new approval
+  ---
+  duration_ms: 0.325946
+  type: 'test'
+  ...
+# (node:2828357) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: late back-check results and errors are discarded when the translation changes
+    # Subtest: restore history, then the old check resolves
+    ok 1 - restore history, then the old check resolves
+      ---
+      duration_ms: 3.057699
+      type: 'test'
+      ...
+    # Subtest: restore history, then the old check rejects
+    ok 2 - restore history, then the old check rejects
+      ---
+      duration_ms: 2.156485
+      type: 'test'
+      ...
+    # Subtest: translate again, then the old check resolves
+    ok 3 - translate again, then the old check resolves
+      ---
+      duration_ms: 2.219955
+      type: 'test'
+      ...
+    # Subtest: translate again, then the old check rejects
+    ok 4 - translate again, then the old check rejects
+      ---
+      duration_ms: 0.602929
+      type: 'test'
+      ...
+    # Subtest: restore history while translating, then the old check resolves
+    ok 5 - restore history while translating, then the old check resolves
+      ---
+      duration_ms: 0.644167
+      type: 'test'
+      ...
+    # Subtest: restore history while translating, then the old check rejects
+    ok 6 - restore history while translating, then the old check rejects
+      ---
+      duration_ms: 0.583984
+      type: 'test'
+      ...
+    1..6
+ok 7 - late back-check results and errors are discarded when the translation changes
+  ---
+  duration_ms: 621.179815
+  type: 'test'
+  ...
+# (node:2828359) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: empty history explains local storage and how to translate first
+ok 8 - empty history explains local storage and how to translate first
+  ---
+  duration_ms: 1019.439767
+  type: 'test'
+  ...
+# (node:2828362) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a dismissed image import cannot overwrite a newer draft
+    # Subtest: editing the source, then the request resolves
+    ok 1 - editing the source, then the request resolves
+      ---
+      duration_ms: 3.363867
+      type: 'test'
+      ...
+    # Subtest: editing the source, then the request rejects
+    ok 2 - editing the source, then the request rejects
+      ---
+      duration_ms: 3.797146
+      type: 'test'
+      ...
+    # Subtest: removing the image, then the request resolves
+    ok 3 - removing the image, then the request resolves
+      ---
+      duration_ms: 8.996882
+      type: 'test'
+      ...
+    # Subtest: removing the image, then the request rejects
+    ok 4 - removing the image, then the request rejects
+      ---
+      duration_ms: 1.341936
+      type: 'test'
+      ...
+    # Subtest: a dismissed import leaves a newer one running
+    ok 5 - a dismissed import leaves a newer one running
+      ---
+      duration_ms: 1.89944
+      type: 'test'
+      ...
+    # Subtest: an uninterrupted import appends the recognized text
+    ok 6 - an uninterrupted import appends the recognized text
+      ---
+      duration_ms: 1.65616
+      type: 'test'
+      ...
+    1..6
+ok 9 - a dismissed image import cannot overwrite a newer draft
+  ---
+  duration_ms: 627.604226
+  type: 'test'
+  ...
+# Subtest: 系統 keeps 系 from any of the three scripts
+ok 10 - 系統 keeps 系 from any of the three scripts
+  ---
+  duration_ms: 2.261914
+  type: 'test'
+  ...
+# Subtest: Simplified 系 becomes 係 or 繫 according to the word
+ok 11 - Simplified 系 becomes 係 or 繫 according to the word
+  ---
+  duration_ms: 0.528008
+  type: 'test'
+  ...
+# Subtest: 系 is resolved per occurrence, not per character or per substring
+ok 12 - 系 is resolved per occurrence, not per character or per substring
+  ---
+  duration_ms: 0.199867
+  type: 'test'
+  ...
+# Subtest: 係, 繫 and 繋 keep their own forms, and 關係 becomes 関係 in Japanese
+ok 13 - 係, 繫 and 繋 keep their own forms, and 關係 becomes 関係 in Japanese
+  ---
+  duration_ms: 0.175181
+  type: 'test'
+  ...
+# Subtest: unrelated conversions and non-Han text are unchanged
+ok 14 - unrelated conversions and non-Han text are unchanged
+  ---
+  duration_ms: 0.22233
+  type: 'test'
+  ...
+# Subtest: readings follow the converted 系
+ok 15 - readings follow the converted 系
+  ---
+  duration_ms: 2.644157
+  type: 'test'
+  ...
+# Subtest: Simplified characters that merged several others follow the word
+ok 16 - Simplified characters that merged several others follow the word
+  ---
+  duration_ms: 10.931207
+  type: 'test'
+  ...
+# Subtest: the longest word wins over one that straddles a boundary
+ok 17 - the longest word wins over one that straddles a boundary
+  ---
+  duration_ms: 0.750929
+  type: 'test'
+  ...
+# Subtest: Traditional and Japanese input keeps characters that are already right
+ok 18 - Traditional and Japanese input keeps characters that are already right
+  ---
+  duration_ms: 0.747393
+  type: 'test'
+  ...
+# Subtest: duplicate rows normalize standard and variant inputs to the same regional forms
+ok 19 - duplicate rows normalize standard and variant inputs to the same regional forms
+  ---
+  duration_ms: 0.993588
+  type: 'test'
+  ...
+# Subtest: characters listed in several rows use their usual form
+ok 20 - characters listed in several rows use their usual form
+  ---
+  duration_ms: 0.207192
+  type: 'test'
+  ...
+# Subtest: one-to-one variants use the common standard form in all three regions
+ok 21 - one-to-one variants use the common standard form in all three regions
+  ---
+  duration_ms: 0.614661
+  type: 'test'
+  ...
+# Subtest: Japanese uses the Jōyō form shared with Taiwan on these one-to-one rows
+ok 22 - Japanese uses the Jōyō form shared with Taiwan on these one-to-one rows
+  ---
+  duration_ms: 0.758483
+  type: 'test'
+  ...
+# Subtest: 研 stays the standard form, and its variant 硏 is read as 研
+ok 23 - 研 stays the standard form, and its variant 硏 is read as 研
+  ---
+  duration_ms: 0.834307
+  type: 'test'
+  ...
+# Subtest: the word table is well formed
+ok 24 - the word table is well formed
+  ---
+  duration_ms: 2.949554
+  type: 'test'
+  ...
+# Subtest: shared node uses nostr_auto and routes peer events only for its room
+ok 25 - shared node uses nostr_auto and routes peer events only for its room
+  ---
+  duration_ms: 5.547123
+  type: 'test'
+  ...
+# Subtest: agent transport reuses the real node and sends and receives only in its own room
+ok 26 - agent transport reuses the real node and sends and receives only in its own room
+  ---
+  duration_ms: 7.442665
+  type: 'test'
+  ...
+# Subtest: storage starts the same node instead of a second one
+ok 27 - storage starts the same node instead of a second one
+  ---
+  duration_ms: 0.208965
+  type: 'test'
+  ...
+# Subtest: the locked engine knows nostr_auto
+ok 28 - the locked engine knows nostr_auto
+  ---
+  duration_ms: 2.529029
+  type: 'test'
+  ...
+# Subtest: the web wrapper keeps every signaling value of mistseed
+ok 29 - the web wrapper keeps every signaling value of mistseed
+  ---
+  duration_ms: 1.626634
+  type: 'test'
+  ...
+# (node:2828369) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: enables room consumer failover by default
+ok 30 - enables room consumer failover by default
+  ---
+  duration_ms: 58.793886
+  type: 'test'
+  ...
+# Subtest: parseNuanceStyle keeps known styles and falls back to auto without throwing
+ok 31 - parseNuanceStyle keeps known styles and falls back to auto without throwing
+  ---
+  duration_ms: 0.811453
+  type: 'test'
+  ...
+# Subtest: parseNuance reads values saved before the style choice existed as auto
+ok 32 - parseNuance reads values saved before the style choice existed as auto
+  ---
+  duration_ms: 1.019166
+  type: 'test'
+  ...
+# Subtest: parseNuance keeps a valid style and replaces an invalid one with auto
+ok 33 - parseNuance keeps a valid style and replaces an invalid one with auto
+  ---
+  duration_ms: 0.166905
+  type: 'test'
+  ...
+# Subtest: parseNuance rejects non-objects and unknown relationships without throwing
+ok 34 - parseNuance rejects non-objects and unknown relationships without throwing
+  ---
+  duration_ms: 0.103416
+  type: 'test'
+  ...
+# Subtest: the default nuance sends nothing, so auto style leaves the prompt unchanged
+ok 35 - the default nuance sends nothing, so auto style leaves the prompt unchanged
+  ---
+  duration_ms: 0.309264
+  type: 'test'
+  ...
+# Subtest: a style alone counts as a nuance and reaches the prompt payload
+ok 36 - a style alone counts as a nuance and reaches the prompt payload
+  ---
+  duration_ms: 0.312521
+  type: 'test'
+  ...
+# Subtest: style and relationship are sent as separate fields
+ok 37 - style and relationship are sent as separate fields
+  ---
+  duration_ms: 0.270351
+  type: 'test'
+  ...
+# Subtest: a paused nuance sends no style
+ok 38 - a paused nuance sends no style
+  ---
+  duration_ms: 0.140175
+  type: 'test'
+  ...
+# Subtest: the shared instructions explain style as separate from politeness
+ok 39 - the shared instructions explain style as separate from politeness
+  ---
+  duration_ms: 0.331527
+  type: 'test'
+  ...
+# (node:2828373) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: connection test hints separate provider outages from URL, key and model problems
+ok 40 - connection test hints separate provider outages from URL, key and model problems
+  ---
+  duration_ms: 1131.482761
+  type: 'test'
+  ...
+# (node:2828389) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the finish screen says whether translation is ready, and saved connections can be picked
+ok 41 - the finish screen says whether translation is ready, and saved connections can be picked
+  ---
+  duration_ms: 1159.029136
+  type: 'test'
+  ...
+# Subtest: Translate shows why it is disabled and offers Settings or a saved room
+ok 42 - Translate shows why it is disabled and offers Settings or a saved room
+  ---
+  duration_ms: 142.620287
+  type: 'test'
+  ...
+# Subtest: engine setup and saved-connection detection
+ok 43 - engine setup and saved-connection detection
+  ---
+  duration_ms: 1.168157
+  type: 'test'
+  ...
+# (node:2828401) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the welcome step keeps the sample and opens language help within the setup dialog
+ok 44 - the welcome step keeps the sample and opens language help within the setup dialog
+  ---
+  duration_ms: 1089.903146
+  type: 'test'
+  ...
+# (node:2828458) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Example and Explain errors show Retry only when a retry can run
+ok 45 - Example and Explain errors show Retry only when a retry can run
+  ---
+  duration_ms: 1087.744597
+  type: 'test'
+  ...
+# Subtest: a failed Example or Explain request offers Retry only while the input allows it
+ok 46 - a failed Example or Explain request offers Retry only while the input allows it
+  ---
+  duration_ms: 42.075762
+  type: 'test'
+  ...
+# (node:2828462) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a PDF import keeps readable pages and reports the failed page numbers
+ok 47 - a PDF import keeps readable pages and reports the failed page numbers
+  ---
+  duration_ms: 288.544387
+  type: 'test'
+  ...
+# (node:2828466) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: clearing the input or restoring History discards pending proofreading
+    # Subtest: clear input, then the request resolves
+    ok 1 - clear input, then the request resolves
+      ---
+      duration_ms: 4.591116
+      type: 'test'
+      ...
+    # Subtest: clear input, then the request rejects
+    ok 2 - clear input, then the request rejects
+      ---
+      duration_ms: 1.128112
+      type: 'test'
+      ...
+    # Subtest: restore History, then the request resolves
+    ok 3 - restore History, then the request resolves
+      ---
+      duration_ms: 2.170051
+      type: 'test'
+      ...
+    # Subtest: restore History, then the request rejects
+    ok 4 - restore History, then the request rejects
+      ---
+      duration_ms: 0.593301
+      type: 'test'
+      ...
+    1..4
+ok 48 - clearing the input or restoring History discards pending proofreading
+  ---
+  duration_ms: 594.849437
+  type: 'test'
+  ...
+# Subtest: README.md links to the offline sample and each tool tab
+ok 49 - README.md links to the offline sample and each tool tab
+  ---
+  duration_ms: 2.795813
+  type: 'test'
+  ...
+# Subtest: README.ja.md links to the offline sample and each tool tab
+ok 50 - README.ja.md links to the offline sample and each tool tab
+  ---
+  duration_ms: 0.32314
+  type: 'test'
+  ...
+# Subtest: README.zh.md links to the offline sample and each tool tab
+ok 51 - README.zh.md links to the offline sample and each tool tab
+  ---
+  duration_ms: 0.203795
+  type: 'test'
+  ...
+# Subtest: tab hashes open their tab and anything else opens Translate
+ok 52 - tab hashes open their tab and anything else opens Translate
+  ---
+  duration_ms: 0.268558
+  type: 'test'
+  ...
+# (node:2828470) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the received-message action translates the field and only pastes when it is blank
+ok 53 - the received-message action translates the field and only pastes when it is blank
+  ---
+  duration_ms: 1160.997426
+  type: 'test'
+  ...
+# (node:2828472) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: room chat sends none on llm_request and streams before completion
+ok 54 - room chat sends none on llm_request and streams before completion
+  ---
+  duration_ms: 10.36102
+  type: 'test'
+  ...
+# Subtest: room chat sends minimal on llm_request and streams before completion
+ok 55 - room chat sends minimal on llm_request and streams before completion
+  ---
+  duration_ms: 0.929357
+  type: 'test'
+  ...
+# Subtest: room chat sends low on llm_request and streams before completion
+ok 56 - room chat sends low on llm_request and streams before completion
+  ---
+  duration_ms: 1.285729
+  type: 'test'
+  ...
+# Subtest: room chat sends medium on llm_request and streams before completion
+ok 57 - room chat sends medium on llm_request and streams before completion
+  ---
+  duration_ms: 0.724319
+  type: 'test'
+  ...
+# Subtest: room chat sends high on llm_request and streams before completion
+ok 58 - room chat sends high on llm_request and streams before completion
+  ---
+  duration_ms: 1.420084
+  type: 'test'
+  ...
+# Subtest: room chat sends xhigh on llm_request and streams before completion
+ok 59 - room chat sends xhigh on llm_request and streams before completion
+  ---
+  duration_ms: 0.681709
+  type: 'test'
+  ...
+# Subtest: room chat sends max on llm_request and streams before completion
+ok 60 - room chat sends max on llm_request and streams before completion
+  ---
+  duration_ms: 0.686106
+  type: 'test'
+  ...
+# Subtest: room chat carries effort without a progress callback
+ok 61 - room chat carries effort without a progress callback
+  ---
+  duration_ms: 0.807376
+  type: 'test'
+  ...
+# Subtest: room vision/OCR keeps image parts and effort in the OpenAI tunnel
+ok 62 - room vision/OCR keeps image parts and effort in the OpenAI tunnel
+  ---
+  duration_ms: 4.825399
+  type: 'test'
+  ...
+# Subtest: HTTP chat keeps reasoning_effort and omits temperature
+ok 63 - HTTP chat keeps reasoning_effort and omits temperature
+  ---
+  duration_ms: 39.813207
+  type: 'test'
+  ...
+# (node:2828474) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: examples and explanations let listeners choose a language for Han-only snippets
+ok 64 - examples and explanations let listeners choose a language for Han-only snippets
+  ---
+  duration_ms: 1130.903806
+  type: 'test'
+  ...
+# Subtest: light theme text tokens meet WCAG AA contrast
+ok 65 - light theme text tokens meet WCAG AA contrast
+  ---
+  duration_ms: 3.710502
+  type: 'test'
+  ...
+# Subtest: light input counter and help meet WCAG AA contrast
+ok 66 - light input counter and help meet WCAG AA contrast
+  ---
+  duration_ms: 0.393574
+  type: 'test'
+  ...
+# Subtest: dark theme text tokens meet WCAG AA contrast
+ok 67 - dark theme text tokens meet WCAG AA contrast
+  ---
+  duration_ms: 0.147509
+  type: 'test'
+  ...
+# Subtest: dark input counter and help meet WCAG AA contrast
+ok 68 - dark input counter and help meet WCAG AA contrast
+  ---
+  duration_ms: 0.148421
+  type: 'test'
+  ...
+# (node:2828478) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: leaving Transcribe stops capture and keeps the transcript
+    # Subtest: browser recognition stops and cannot restart on end
+    ok 1 - browser recognition stops and cannot restart on end
+      ---
+      duration_ms: 9.062787
+      type: 'test'
+      ...
+    # Subtest: batch recording drains its last segment and releases a late permission grant
+    ok 2 - batch recording drains its last segment and releases a late permission grant
+      ---
+      duration_ms: 28.314608
+      type: 'test'
+      ...
+    # Subtest: realtime capture closes while connected, connecting, or awaiting permission
+    ok 3 - realtime capture closes while connected, connecting, or awaiting permission
+      ---
+      duration_ms: 4.351292
+      type: 'test'
+      ...
+    1..3
+ok 69 - leaving Transcribe stops capture and keeps the transcript
+  ---
+  duration_ms: 1214.345921
+  type: 'test'
+  ...
+# Subtest: HTTP speech uses resolved shared speed and trusts the real response MIME
+ok 70 - HTTP speech uses resolved shared speed and trusts the real response MIME
+  ---
+  duration_ms: 44.484935
+  type: 'test'
+  ...
+# Subtest: HTTP speech omits absent and invalid speed hints
+ok 71 - HTTP speech omits absent and invalid speed hints
+  ---
+  duration_ms: 4.005039
+  type: 'test'
+  ...
+1..71
+# tests 90
+# suites 0
+# pass 90
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2299.906921
+[exit code 0]

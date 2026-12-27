@@ -1,21 +1,19 @@
-import { createSharedNodeScope } from '@tik-choco/mistai'
-import { MistNode } from '@tik-choco/mistlib-web'
+// The page's one shared mist node, provided by @tik-choco/mistseed. AI rooms,
+// MCP rooms and storage all use it. Always import the node from this file:
+// configureNode() has to run before anything reads the node or its id.
+import { createSharedMistaiNode } from '@tik-choco/mistseed/mistai'
+import { configureNode } from '@tik-choco/mistseed/node'
 import { captureMistBuildInfo, markMistLoadError } from './mistBuildInfo'
-import { mistSignalingConfig } from './mistSignaling'
 
-export const createSharedMistNode = createSharedNodeScope(nodeId => {
-  const node = new MistNode(nodeId, mistSignalingConfig())
-  const init = node.init.bind(node)
-  node.init = async () => {
-    try { await init(); captureMistBuildInfo() }
-    catch (error) { markMistLoadError(); throw error }
-  }
-  return node
+/** sessionStorage key: every tab is its own peer and keeps its id across reloads. */
+export const NODE_ID_STORAGE_KEY = 'tc-translate-mistllm-node-id-v1'
+
+configureNode({
+  app: 'tc-translate',
+  nodeIdKey: NODE_ID_STORAGE_KEY,
+  onReady: () => { captureMistBuildInfo() },
+  onError: () => { markMistLoadError() },
 })
 
-// Storage uses the same node identity and initialization as AI rooms.
-export async function ensureSharedMistNodeReady(nodeId: string): Promise<void> {
-  const handle = createSharedMistNode(nodeId)
-  await handle.init()
-  handle.leaveRoom()
-}
+export * from '@tik-choco/mistseed/node'
+export { createSharedMistaiNode }
