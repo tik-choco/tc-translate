@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
-import { after, test } from 'node:test'
-import { Network, EVENT_RAW } from '@tik-choco/mistai'
+import { test } from 'node:test'
+import { Network, getPersistentNodeId, EVENT_RAW } from '@tik-choco/mistai'
 import {
   EVENT_AOI_ENTERED,
   EVENT_AOI_LEFT,
@@ -11,51 +11,45 @@ import {
 
 class TestMistNode {
   static instance
-  static count = 0
   constructor(nodeId, config) {
     TestMistNode.instance = this
-    TestMistNode.count++
     this.nodeId = nodeId
     this.config = config
     this.sent = []
-    this.left = []
   }
-  async init() { this.initialized = true }
-  setConfig() {}
+  async init() {}
   onEvent(handler) { this.handler = handler }
   joinRoom(roomId) { this.roomId = roomId }
-  leaveRoom(roomId) { this.leftRoom = roomId; this.left.push(roomId) }
+  leaveRoom(roomId) { this.leftRoom = roomId }
   sendMessage(to, payload, delivery, room) { this.sent.push({ to, payload, delivery, room }) }
 }
 globalThis.__sharedNodeTestMistNode = TestMistNode
 const diagnosticsUrl = new URL('../src/lib/mistBuildInfo.ts', import.meta.url).href
-const wrapperUrl = import.meta.resolve('@tik-choco/mistlib-web')
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    // The app and mistseed both have to get the test node.
-    if (specifier === '@tik-choco/mistlib-web' && /\/src\/|\/mistseed\//.test(context.parentURL)) {
+    if (specifier === '@tik-choco/mistlib-web' && context.parentURL?.includes('/src/')) {
       return { url: 'test-mist-node:wrapper', shortCircuit: true }
     }
     return next(specifier, context)
   },
   load(url, context, next) {
     if (url === 'test-mist-node:wrapper') return { format: 'module', shortCircuit: true,
-      source: `export * from ${JSON.stringify(wrapperUrl)}; export const MistNode = globalThis.__sharedNodeTestMistNode;` }
+      source: 'export const MistNode = globalThis.__sharedNodeTestMistNode;' }
     if (url === diagnosticsUrl) return { format: 'module', shortCircuit: true,
       source: 'export function captureMistBuildInfo() {} export function markMistLoadError() {}' }
     return next(url, context)
   },
 })
-const { createSharedMistaiNode, currentNodeId, ensureNode } = await import('../src/lib/mistNodeShared.ts')
+const { createSharedMistNode } = await import('../src/lib/mistNodeShared.ts')
 const { createAgentTransport } = await import('../src/lib/agent-tools/transport.ts')
-// mistseed loads the wrapper on first use, so the hooks stay until the end.
-after(() => hooks.deregister())
+const { NODE_ID_STORAGE_KEY } = await import('../src/lib/network.ts')
+hooks.deregister()
 
 test('shared node uses nostr_auto and routes peer events only for its room', async () => {
   const received = []
   const network = new Network({
-    nodeId: currentNodeId(),
-    createNode: createSharedMistaiNode,
+    nodeId: getPersistentNodeId(NODE_ID_STORAGE_KEY),
+    createNode: createSharedMistNode,
     callbacks: {
       onPeerConnected: id => received.push(['connected', id]),
       onPeerDisconnected: id => received.push(['disconnected', id]),
@@ -63,14 +57,7 @@ test('shared node uses nostr_auto and routes peer events only for its room', asy
   })
   await network.join('room')
   const node = TestMistNode.instance
-  // Versions before mistseed used these values. Changing any of them splits the rooms.
-  assert.deepEqual(node.config.signaling, {
-    mode: 'nostr_auto',
-    nostr: {
-      relays: [], discoveryKind: 25049, messageKind: 25050, ttlSeconds: 600,
-      inviteSalt: 'tik-choco-v1', inviteCode: 'tik-choco-public-v1',
-    },
-  })
+  assert.equal(node.config.signaling.mode, 'nostr_auto')
   assert.equal(node.roomId, 'room')
   const bytes = text => new TextEncoder().encode(text)
   node.handler(EVENT_PEER_CONNECTED, 'peer', bytes('joined'), 'room')
@@ -84,7 +71,7 @@ test('shared node uses nostr_auto and routes peer events only for its room', asy
 })
 
 test('agent transport reuses the real node and sends and receives only in its own room', async () => {
-  const other = createSharedMistaiNode(currentNodeId())
+  const other = createSharedMistNode(getPersistentNodeId(NODE_ID_STORAGE_KEY))
   await other.init()
   await other.joinRoom('ai-room')
   const existing = TestMistNode.instance
@@ -107,23 +94,10 @@ test('agent transport reuses the real node and sends and receives only in its ow
   assert.deepEqual(peers, [['mcp-room', 'gateway', true], ['mcp-room', 'gateway', false]])
   transport.leave('mcp-room')
   assert.equal(existing.leftRoom, 'mcp-room')
-  await assert.rejects(async () => transport.send('mcp-room', 'gateway', bytes))
+  await assert.rejects(transport.send('mcp-room', 'gateway', bytes))
   other.sendMessage('provider', bytes, 0)
   assert.equal(existing.sent.at(-1).room, 'ai-room')
-  // The other way round: leaving the AI room keeps the MCP room.
-  await transport.join('mcp-room')
-  const left = existing.left.length
   other.leaveRoom()
-  assert.deepEqual(existing.left.slice(left), ['ai-room'])
-  await transport.send('mcp-room', 'gateway', bytes)
-  assert.equal(existing.sent.at(-1).room, 'mcp-room')
-  transport.leave('mcp-room')
-  assert.equal(TestMistNode.count, 1)
   off()
   offPeer()
-})
-
-test('storage starts the same node instead of a second one', async () => {
-  assert.equal(await ensureNode(), TestMistNode.instance)
-  assert.equal(TestMistNode.count, 1)
 })

@@ -5,7 +5,7 @@ import { act } from 'preact/test-utils'
 
 const unexpectedNetwork = () => assert.fail('Unexpected network access')
 const mistNodeMock = mock.module(new URL('../src/lib/mistNodeShared.ts', import.meta.url).href, {
-  namedExports: { createSharedMistaiNode: unexpectedNetwork, ensureNode: unexpectedNetwork, currentNodeId: () => 'test-node', NODE_ID_STORAGE_KEY: 'test-node-id' },
+  namedExports: { createSharedMistNode: unexpectedNetwork, ensureSharedMistNodeReady: unexpectedNetwork },
 })
 after(() => mistNodeMock.restore())
 

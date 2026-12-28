@@ -52,7 +52,7 @@ test('the received-message action translates the field and only pastes when it i
   const unexpectedNetwork = () => assert.fail('Unexpected network access')
   t.mock.method(globalThis, 'fetch', unexpectedNetwork)
   t.mock.module(new URL('../src/lib/mistNodeShared.ts', import.meta.url).href, {
-    namedExports: { createSharedMistaiNode: unexpectedNetwork, ensureNode: unexpectedNetwork, currentNodeId: () => 'test-node', NODE_ID_STORAGE_KEY: 'test-node-id' },
+    namedExports: { createSharedMistNode: unexpectedNetwork, ensureSharedMistNodeReady: unexpectedNetwork },
   })
   const requests = []
   t.mock.module(new URL('../src/lib/llm.ts', import.meta.url).href, {

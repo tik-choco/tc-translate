@@ -13,8 +13,6 @@ npm install
 npm run dev
 ```
 
-AI 房间、MCP 房间和存储共用由 `@tik-choco/mistseed`（0.4.3）提供的同一个 P2P 节点。mistseed 以及配套的 mistai、mistlib、mistlib-web 和 mistlib-mcp 均固定为确切版本，发布的网站也是如此；升级时请一并更新。运行 `npm run check:mist` 可确认每个包都只安装了一份，且与固定版本一致。本地开发引擎的方法见 `.env.example`，使用真实浏览器的检查见 [interop/mistseed](interop/mistseed/README.md)。
-
 ## Usage
 
 无需配置翻译引擎，即可[查看离线翻译示例](https://tik-choco.github.io/tc-translate/?sample=1)。

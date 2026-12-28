@@ -138,7 +138,7 @@ test('leaving Transcribe stops capture and keeps the transcript', async (t) => {
   mockGlobal(t, 'localStorage', { getItem: () => null })
   mockGlobal(t, 'MediaRecorder', MockRecorder)
   t.mock.module(new URL('../src/lib/mistNodeShared.ts', import.meta.url).href, {
-    namedExports: { createSharedMistaiNode: assert.fail, ensureNode: assert.fail, currentNodeId: () => 'test-node', NODE_ID_STORAGE_KEY: 'test-node-id' },
+    namedExports: { createSharedMistNode: assert.fail, ensureSharedMistNodeReady: assert.fail },
   })
   t.mock.method(globalThis, 'fetch', async (url) => {
     assert.equal(url, 'https://stt.example/v1/audio/transcriptions')

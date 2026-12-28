@@ -18,10 +18,8 @@ test('a dismissed image import cannot overwrite a newer draft', async (t) => {
     t.mock.module(new URL(`../src/${path}.ts`, import.meta.url).href, { namedExports })
   }
   mockSource('lib/mistNodeShared', {
-    createSharedMistaiNode: unexpectedNetwork,
-    ensureNode: unexpectedNetwork,
-    currentNodeId: () => 'test-node',
-    NODE_ID_STORAGE_KEY: 'test-node-id',
+    createSharedMistNode: unexpectedNetwork,
+    ensureSharedMistNodeReady: unexpectedNetwork,
   })
   mockSource('lib/api', {
     translateText: unexpectedNetwork,

@@ -13,8 +13,6 @@ npm install
 npm run dev
 ```
 
-AI の部屋、MCP の部屋、保存は、`@tik-choco/mistseed`（0.4.3）が用意する 1 つの P2P ノードを共有します。mistseed と、組になる mistai、mistlib、mistlib-web、mistlib-mcp は、公開するサイトも含めて版を固定しています。更新するときは、まとめて上げてください。それぞれが固定した版で 1 つだけ入っているかは、`npm run check:mist` で確かめられます。エンジンを手元で開発する方法は `.env.example`、実際のブラウザーを使った確認は [interop/mistseed](interop/mistseed/README.md) を参照してください。
-
 ## Usage
 
 翻訳エンジンを設定せずに、[オフラインの翻訳サンプル](https://tik-choco.github.io/tc-translate/?sample=1)を確認できます。

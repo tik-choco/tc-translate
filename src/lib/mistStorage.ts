@@ -2,26 +2,44 @@
 // heavy per-item content (translation history bodies, shared translations-
 // inbox Markdown) out of localStorage and into mistlib's OPFS-backed,
 // content-addressed store. storage_add/storage_get only need the wasm node
-// initialized, not a joined room. The wasm module supports exactly one active
-// node per page, so initialization goes through the shared node (see
-// mistNodeShared.ts) and never through a second `init_with_config`, which
-// would silently reset the node the AI rooms already use.
+// initialized, not a joined room, but the underlying wasm module supports
+// exactly one active node per page (see mistNodeShared.ts), so init is routed
+// through that shared guard rather than calling `init_with_config` directly -
+// doing so bypassed the guard entirely and silently re-initialized (and thus
+// reset the identity/config of) whichever node the LLM Network consumer/
+// provider stacks had already brought up, an intermittent-freeze bug
+// (verified via a direct repro: two independent `init_with_config` calls on
+// the same wasm singleton each fully reset the engine with no error/warning).
 
 import { storage_add, storage_get } from '@tik-choco/mistlib-web'
-import { ensureNode } from './mistNodeShared'
+import { getPersistentNodeId } from '@tik-choco/mistai'
+import { ensureSharedMistNodeReady } from './mistNodeShared'
+import { NODE_ID_STORAGE_KEY } from './network'
 
 const textEncoder = new TextEncoder()
 const textDecoder = new TextDecoder()
 
+let initPromise: Promise<void> | null = null
+
+async function ensureStorageNodeInit(): Promise<void> {
+  if (!initPromise) {
+    initPromise = ensureSharedMistNodeReady(getPersistentNodeId(NODE_ID_STORAGE_KEY)).catch((err) => {
+      initPromise = null
+      throw err
+    })
+  }
+  return initPromise
+}
+
 /** Stores raw bytes under `name` and returns the resulting content-address (CID). */
 export async function storageAdd(name: string, data: Uint8Array): Promise<string> {
-  await ensureNode()
+  await ensureStorageNodeInit()
   return storage_add(name, data)
 }
 
 /** Fetches previously-stored bytes for `cid`. Throws if the data isn't available. */
 export async function storageGet(cid: string): Promise<Uint8Array> {
-  await ensureNode()
+  await ensureStorageNodeInit()
   return storage_get(cid)
 }
 

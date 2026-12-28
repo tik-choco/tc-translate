@@ -25,10 +25,8 @@ test('clearing the input or restoring History discards pending proofreading', as
     t.mock.module(new URL(`../src/${path}.ts`, import.meta.url).href, { namedExports })
   }
   mockSource('lib/mistNodeShared', {
-    createSharedMistaiNode: unexpectedNetwork,
-    ensureNode: unexpectedNetwork,
-    currentNodeId: () => 'test-node',
-    NODE_ID_STORAGE_KEY: 'test-node-id',
+    createSharedMistNode: unexpectedNetwork,
+    ensureSharedMistNodeReady: unexpectedNetwork,
   })
   mockSource('hooks/useHistoryPanel', {
     useHistoryPanel: () => ({ history, addHistoryItem: (item) => history.push(item) }),
