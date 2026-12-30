@@ -48,6 +48,10 @@ export const featureMessages = defineMessages({
     'transcribe-simul-no-languages': 'Choose at least one target language to start translating.',
     'transcribe-simul-pending-aria-label': 'Translating…',
     'transcribe-simul-error': 'Translation failed',
+    'transcribe-simul-listening': 'Listening…',
+    'transcribe-simul-jump-latest': 'Latest',
+    'transcribe-simul-transcript': 'Full transcript',
+    'transcribe-simul-start-hint': 'Press Start and speak. Translations will appear here as you talk.',
     'transcribe-simul-setup-hint': 'Configure a translation provider in Settings to use simultaneous translation.',
 
     'reply-partner-label': 'The message you received',
@@ -107,6 +111,10 @@ export const featureMessages = defineMessages({
     'transcribe-simul-no-languages': '翻訳先の言語を1つ以上選んでください。',
     'transcribe-simul-pending-aria-label': '翻訳中…',
     'transcribe-simul-error': '翻訳に失敗しました',
+    'transcribe-simul-listening': '聞き取り中…',
+    'transcribe-simul-jump-latest': '最新へ',
+    'transcribe-simul-transcript': '文字起こしの全文',
+    'transcribe-simul-start-hint': '「開始」を押して話すと、訳文がここに順次表示されます。',
     'transcribe-simul-setup-hint': '同時翻訳を使うには設定で翻訳エンジンを構成してください。',
 
     'reply-partner-label': '受け取ったメッセージ',
@@ -166,6 +174,10 @@ export const featureMessages = defineMessages({
     'transcribe-simul-no-languages': '请至少选择一个目标语言。',
     'transcribe-simul-pending-aria-label': '翻译中…',
     'transcribe-simul-error': '翻译失败',
+    'transcribe-simul-listening': '正在聆听…',
+    'transcribe-simul-jump-latest': '回到最新',
+    'transcribe-simul-transcript': '完整文字记录',
+    'transcribe-simul-start-hint': '点击“开始”并说话，译文会随着讲话在这里显示。',
     'transcribe-simul-setup-hint': '要使用同步翻译，请先在设置中配置翻译引擎。',
 
     'reply-partner-label': '收到的消息',
@@ -225,6 +237,10 @@ export const featureMessages = defineMessages({
     'transcribe-simul-no-languages': '請至少選擇一個目標語言。',
     'transcribe-simul-pending-aria-label': '翻譯中…',
     'transcribe-simul-error': '翻譯失敗',
+    'transcribe-simul-listening': '正在聆聽…',
+    'transcribe-simul-jump-latest': '回到最新',
+    'transcribe-simul-transcript': '完整文字紀錄',
+    'transcribe-simul-start-hint': '按下「開始」並說話，譯文會隨著講話在這裡顯示。',
     'transcribe-simul-setup-hint': '要使用同步翻譯，請先在設定中配置翻譯引擎。',
 
     'reply-partner-label': '收到的訊息',

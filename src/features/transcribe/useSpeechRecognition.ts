@@ -4,7 +4,8 @@ import { t } from '../../i18n'
 export type UseSpeechRecognitionResult = {
   isListening: boolean
   isSupported: boolean
-  transcript: string
+  /** The part of the current utterance the recognizer may still revise. */
+  interim: string
   lang: string
   setLang: (lang: string) => void
   start: () => void
@@ -21,16 +22,16 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | undef
 
 const FATAL_ERROR_CODES = new Set(['not-allowed', 'audio-capture', 'service-not-allowed'])
 
-// Optional, purely additive: fires once per finalized result (per the Web
+// Fires once per finalized result (per the Web
 // Speech API's own `isFinal` flag, not a length heuristic), letting callers
-// - e.g. simultaneous translation - react to completed segments without
-// changing how `transcript` itself is tracked.
+// - e.g. the transcript log and simultaneous translation - react to completed
+// segments.
 export function useSpeechRecognition(initialLang: string, onFinalResult?: (text: string) => void): UseSpeechRecognitionResult {
   const SpeechRecognitionCtor = getSpeechRecognitionConstructor()
   const isSupported = Boolean(SpeechRecognitionCtor)
 
   const [isListening, setIsListening] = useState(false)
-  const [transcript, setTranscript] = useState('')
+  const [interim, setInterim] = useState('')
   const [lang, setLang] = useState(initialLang)
   const [error, setError] = useState('')
   const isListeningRef = useRef(false)
@@ -49,15 +50,29 @@ export function useSpeechRecognition(initialLang: string, onFinalResult?: (text:
     fatalErrorRef.current = false
     setError('')
 
+    // Speech the engine ended without finalizing is still speech: keep it.
+    let unfinalized = ''
+    const settleInterim = () => {
+      if (!unfinalized) return
+      const text = unfinalized
+      unfinalized = ''
+      setInterim('')
+      onFinalResultRef.current?.(text)
+    }
+
     recognition.onresult = (event) => {
+      let nextInterim = ''
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
         const result = event.results[index]
-        if (!result.isFinal) continue
+        if (!result.isFinal) {
+          nextInterim += result[0].transcript
+          continue
+        }
         const finalText = result[0].transcript.trim()
         if (finalText) onFinalResultRef.current?.(finalText)
       }
-      const { transcript: latest } = event.results[event.results.length - 1][0]
-      setTranscript(latest)
+      unfinalized = nextInterim.trim()
+      setInterim(unfinalized)
     }
 
     recognition.onerror = (event) => {
@@ -79,7 +94,7 @@ export function useSpeechRecognition(initialLang: string, onFinalResult?: (text:
     }
 
     recognition.onend = () => {
-      setTranscript('')
+      settleInterim()
       if (fatalErrorRef.current) {
         isListeningRef.current = false
         setIsListening(false)
@@ -91,7 +106,8 @@ export function useSpeechRecognition(initialLang: string, onFinalResult?: (text:
     recognition.start()
 
     return () => {
-      recognition.onend = null
+      // The last words often arrive only after stop().
+      recognition.onend = settleInterim
       recognition.stop()
     }
   }, [isListening, lang, SpeechRecognitionCtor])
@@ -116,8 +132,8 @@ export function useSpeechRecognition(initialLang: string, onFinalResult?: (text:
   }, [isListening, start, stop])
 
   const reset = useCallback(() => {
-    setTranscript('')
+    setInterim('')
   }, [])
 
-  return { isListening, isSupported, transcript, lang, setLang, start, stop, toggle, error, reset }
+  return { isListening, isSupported, interim, lang, setLang, start, stop, toggle, error, reset }
 }

@@ -89,10 +89,13 @@ export async function translateSegmentForLanguage(params: {
   text: string
   contextText: string
   signal?: AbortSignal
+  /** Called with the translation accumulated so far as it streams in. */
+  onProgress?: (text: string) => void
 }): Promise<string> {
   const content = await requestChatCompletion({
     settings: params.settings,
     signal: params.signal,
+    onProgress: params.onProgress,
     messages: [
       {
         role: 'system',

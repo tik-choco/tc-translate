@@ -102,10 +102,10 @@ const sttConfig = {
   stt: { providerId: 'p', model: 'whisper' },
 }
 
-function mount(t, TranscribePanel, engine) {
+function mount(t, TranscribePanel, engine, settings = { baseUrl: '', apiKey: '', model: '' }) {
   const container = new Element('div')
   const props = {
-    settings: { baseUrl: '', apiKey: '', model: '' },
+    settings,
     onOpenSettings() {},
     sttSettings: { engine, model: engine === 'browser' ? '' : 'whisper', micDeviceId: '' },
     llmConfig: sttConfig,
@@ -173,6 +173,74 @@ test('leaving Transcribe stops capture and keeps the transcript', async (t) => {
     view.returnToTab()
     assert.equal(stops.mock.callCount(), 2)
     assert.equal(starts.mock.callCount(), 2)
+  })
+
+  await t.test('the log keeps every finalized utterance, whatever its length', (t) => {
+    let recognition
+    mockGlobal(t, 'SpeechRecognition', class {
+      constructor() { recognition = this }
+      start() {}
+      stop() {}
+    })
+    const view = mount(t, TranscribePanel, 'browser')
+    view.start()
+    const say = (index, transcript, isFinal) => act(() => recognition.onresult({
+      resultIndex: index,
+      results: Object.assign([], { [index]: Object.assign([{ transcript }], { isFinal }), length: index + 1 }),
+    }))
+    say(0, 'short one', true)
+    say(1, 'a noticeably longer second one', true)
+    say(2, 'grows', true)
+    say(3, 'grows further', true) // Same utterance finalized again, extended.
+    say(4, 'cut off', false)
+    act(() => recognition.onend())
+    assert.match(view.container.textContent, /short one a noticeably longer second one grows further cut off/)
+    assert.doesNotMatch(view.container.textContent, /grows grows/)
+  })
+
+  await t.test('live translation shows queued speech at once and streams each translation', async (t) => {
+    mockGlobal(t, 'localStorage', {
+      getItem: (key) => ({
+        'tc-translate-simul-translate-enabled-v1': '1',
+        'tc-translate-simul-translate-languages-v1': '["English"]',
+      })[key] ?? null,
+    })
+    let recognition
+    mockGlobal(t, 'SpeechRecognition', class {
+      constructor() { recognition = this }
+      start() {}
+      stop() {}
+    })
+    const streams = []
+    t.mock.method(globalThis, 'fetch', async () => new Response(
+      new ReadableStream({ start: (controller) => { streams.push(controller) } }),
+      { headers: { 'content-type': 'text/event-stream' } },
+    ))
+    const send = async (controller, content) => {
+      controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`))
+      await flush()
+    }
+    const view = mount(t, TranscribePanel, 'browser', { baseUrl: 'https://llm.example/v1', apiKey: 'dummy', model: 'm' })
+    view.start()
+    act(() => recognition.onresult({
+      resultIndex: 0,
+      results: ['一つ目です。', '二つ目です。'].map((transcript) => Object.assign([{ transcript }], { isFinal: true })),
+    }))
+    await flush()
+    const originals = () => [...view.container.findAll('time')].map((time) => time.parentNode.childNodes[0].textContent)
+    assert.deepEqual(originals(), ['一つ目です。', '二つ目です。'])
+    assert.equal(streams.length, 1, 'segments are translated in order')
+
+    await send(streams[0], 'The first')
+    assert.match(view.container.textContent, /The first/)
+    await send(streams[0], ' one.')
+    streams[0].close()
+    await flush()
+    assert.match(view.container.textContent, /The first one\./)
+    assert.equal(streams.length, 2)
+    streams[1].close()
+    view.hide()
+    await flush()
   })
 
   await t.test('batch recording drains its last segment and releases a late permission grant', async (t) => {

@@ -1,19 +1,21 @@
-import { LoaderCircle, Mic, MicOff, TriangleAlert, X } from 'lucide-preact'
+import { LoaderCircle, Mic, MicOff, X } from 'lucide-preact'
 import type { JSX } from 'preact'
 import { Switch } from '@tik-choco/mistai/preact'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { languageOptions, transcribeLangStorageKey } from '../../constants'
 import { t } from '../../i18n'
 import { appendTranscript } from '../../lib/format'
-import { languageOptionLabel } from '../../lib/language'
+import { languageDisplayName, languageOptionLabel } from '../../lib/language'
 import { HelpTip } from '../../components/HelpTip'
 import { ProviderSetupGuide } from '../../components/ProviderSetupGuide'
 import type { SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
 import type { ProviderSettings, SttSettings } from '../../types'
 import languages from './languages.json' with { type: 'json' }
+import { SimulStream } from './SimulStream'
 import './transcribe.css'
 import { useSimultaneousTranslation } from './useSimultaneousTranslation'
 import { useSpeechRecognition } from './useSpeechRecognition'
+import { useStickToBottom } from './useStickToBottom'
 import { useSttSegments } from './useSttSegments'
 
 type TranscribePanelProps = {
@@ -40,10 +42,26 @@ function saveTranscribeLang(lang: string): void {
 export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOpenSettings }: TranscribePanelProps): JSX.Element {
   const simul = useSimultaneousTranslation(settings)
 
-  const handleFinalResult = useCallback((text: string) => void simul.submitSegment(text), [simul.submitSegment])
-  const speech = useSpeechRecognition(loadTranscribeLang(), handleFinalResult)
   const [logText, setLogText] = useState('')
   const [keepLog, setKeepLog] = useState(true)
+  const lastFinalRef = useRef('')
+
+  const handleFinalResult = useCallback(
+    (text: string) => {
+      void simul.submitSegment(text)
+      const last = lastFinalRef.current
+      lastFinalRef.current = text
+      setLogText((current) => {
+        if (!keepLog) return text
+        // Some mobile engines finalize one utterance repeatedly as it grows
+        // ("hello", "hello there"); keep only the longest version.
+        const base = last && text.startsWith(last) && current.endsWith(last) ? current.slice(0, -last.length) : current
+        return appendTranscript(base, text)
+      })
+    },
+    [simul.submitSegment, keepLog],
+  )
+  const speech = useSpeechRecognition(loadTranscribeLang(), handleFinalResult)
 
   // Configured STT (API/Network) takes priority via the batch-segment path;
   // the browser's live recognition is the fallback when none is configured.
@@ -74,9 +92,12 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
     stt.stop()
     simul.flushPending()
   }, [active, speech.stop, stt.stop, simul.flushPending])
-  const prevTranscriptRef = useRef('')
-  const bottomRef = useRef<HTMLDivElement | null>(null)
-  const simulBottomRef = useRef<HTMLDivElement | null>(null)
+  const needsProvider = simul.providerNeedsSetup || !simul.hasProviderConfigured
+  // The stream shows each utterance next to its translations, so it takes the
+  // plain transcript's place whenever translation can actually run.
+  const showStream = simul.enabled && !needsProvider && simul.targetLanguages.length > 0
+  const currentText = usingApiStt ? stt.liveText : speech.interim
+  const transcriptScroll = useStickToBottom([currentText, logText, active, showStream])
 
   const availableLanguages = useMemo(
     () => languageOptions.filter((language) => !simul.targetLanguages.includes(language)),
@@ -84,23 +105,8 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
   )
 
   useEffect(() => {
-    if (keepLog && prevTranscriptRef.current && speech.transcript.length < prevTranscriptRef.current.length) {
-      setLogText((current) => appendTranscript(current, prevTranscriptRef.current))
-    }
-    prevTranscriptRef.current = speech.transcript
-  }, [speech.transcript, keepLog])
-
-  useEffect(() => {
     if (!keepLog) setLogText('')
   }, [keepLog])
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [speech.transcript, logText])
-
-  useEffect(() => {
-    if (simul.enabled) simulBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [simul.entries, simul.enabled])
 
   if (!speech.isSupported && !usingApiStt) {
     return (
@@ -109,6 +115,13 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
       </div>
     )
   }
+
+  const transcript = (
+    <>
+      <span class="transcribe-log">{logText}</span>
+      <span class="transcribe-current">{currentText}</span>
+    </>
+  )
 
   return (
     <div class="transcribe-panel">
@@ -152,7 +165,7 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
           {isListening ? t('transcribe-stop-button') : t('transcribe-start-button')}
         </button>
         {usingApiStt && stt.isTranscribing ? (
-          <span class="transcribe-simul-result-pending" aria-label={t('transcribe-simul-pending-aria-label')}>
+          <span class="transcribe-pending" aria-label={t('transcribe-simul-pending-aria-label')}>
             <LoaderCircle size={16} />
           </span>
         ) : null}
@@ -170,91 +183,73 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
 
       {listenError ? <p class="transcribe-error">{listenError}</p> : null}
 
-      <div class="transcribe-transcript">
-        <span class="transcribe-log">{logText}</span>
-        <span class="transcribe-current">{usingApiStt ? stt.liveText : speech.transcript}</span>
-        <div ref={bottomRef} />
-      </div>
-
       {simul.enabled ? (
-        <div class="transcribe-simul">
-          <div class="transcribe-simul-languages">
-            <span class="transcribe-simul-languages-label">{t('transcribe-simul-languages-label')}</span>
-            {simul.targetLanguages.map((language) => (
-              <span class="transcribe-simul-chip" key={language}>
-                {languageOptionLabel(language)}
-                <button
-                  type="button"
-                  class="transcribe-simul-chip-remove"
-                  onClick={() => simul.removeTargetLanguage(language)}
-                  aria-label={t('transcribe-simul-remove-aria-label', { language: languageOptionLabel(language) })}
-                >
-                  <X size={12} />
-                </button>
-              </span>
-            ))}
-            {simul.canAddLanguage ? (
-              <select
-                class="transcribe-simul-add"
-                aria-label={t('transcribe-simul-add-aria-label')}
-                value=""
-                onChange={(event) => {
-                  const value = event.currentTarget.value
-                  if (value) simul.addTargetLanguage(value)
-                  event.currentTarget.value = ''
-                }}
+        <div class="transcribe-simul-languages">
+          <span class="transcribe-simul-languages-label">{t('transcribe-simul-languages-label')}</span>
+          {simul.targetLanguages.map((language) => (
+            <span class="transcribe-simul-chip" key={language}>
+              {languageDisplayName(language)}
+              <button
+                type="button"
+                class="transcribe-simul-chip-remove"
+                onClick={() => simul.removeTargetLanguage(language)}
+                aria-label={t('transcribe-simul-remove-aria-label', { language: languageDisplayName(language) })}
               >
-                <option value="" disabled>
-                  {t('transcribe-simul-add-placeholder')}
+                <X size={12} />
+              </button>
+            </span>
+          ))}
+          {simul.canAddLanguage ? (
+            <select
+              class="transcribe-simul-add"
+              aria-label={t('transcribe-simul-add-aria-label')}
+              value=""
+              onChange={(event) => {
+                const value = event.currentTarget.value
+                if (value) simul.addTargetLanguage(value)
+                event.currentTarget.value = ''
+              }}
+            >
+              <option value="" disabled>
+                {t('transcribe-simul-add-placeholder')}
+              </option>
+              {availableLanguages.map((language) => (
+                <option key={language} value={language}>
+                  {languageOptionLabel(language)}
                 </option>
-                {availableLanguages.map((language) => (
-                  <option key={language} value={language}>
-                    {languageOptionLabel(language)}
-                  </option>
-                ))}
-              </select>
-            ) : null}
-          </div>
-
-          {simul.providerNeedsSetup ? (
-            <ProviderSetupGuide onOpenSettings={onOpenSettings} />
-          ) : (
-            <div class="transcribe-simul-panel">
-              {simul.entries.length === 0 && simul.targetLanguages.length === 0 ? (
-                <p class="transcribe-simul-empty">{t('transcribe-simul-no-languages')}</p>
-              ) : (
-                simul.entries.map((entry) => (
-                  <div class="transcribe-simul-entry" key={entry.id}>
-                    <p class="transcribe-simul-original">{entry.original}</p>
-                    <div class="transcribe-simul-results">
-                      {entry.results
-                        .filter((result) => result.status !== 'skipped')
-                        .map((result) => (
-                          <div class="transcribe-simul-result" key={result.language}>
-                            <span class="transcribe-simul-result-lang">{languageOptionLabel(result.language)}</span>
-                            {result.status === 'pending' ? (
-                              <span class="transcribe-simul-result-pending" aria-label={t('transcribe-simul-pending-aria-label')}>
-                                <LoaderCircle size={14} />
-                              </span>
-                            ) : result.status === 'error' ? (
-                              <span class="transcribe-simul-result-error">
-                                <TriangleAlert size={14} />
-                                {result.error || t('transcribe-simul-error')}
-                              </span>
-                            ) : (
-                              <span class="transcribe-simul-result-text">{result.text}</span>
-                            )}
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                ))
-              )}
-              <div ref={simulBottomRef} />
-            </div>
-          )}
+              ))}
+            </select>
+          ) : null}
+          {simul.targetLanguages.length === 0 ? (
+            <span class="transcribe-simul-hint">{t('transcribe-simul-no-languages')}</span>
+          ) : null}
         </div>
       ) : null}
+
+      {simul.enabled && needsProvider ? <ProviderSetupGuide onOpenSettings={onOpenSettings} /> : null}
+
+      {showStream ? (
+        <>
+          <SimulStream
+            active={active}
+            entries={simul.entries}
+            targetLanguages={simul.targetLanguages}
+            isListening={isListening}
+            pendingText={simul.pendingText}
+            interimText={currentText}
+          />
+          {logText || currentText ? (
+            <details class="transcribe-simul-transcript">
+              <summary>{t('transcribe-simul-transcript')}</summary>
+              <div class="transcribe-simul-transcript-text">{transcript}</div>
+            </details>
+          ) : null}
+        </>
+      ) : (
+        <div class="transcribe-transcript" ref={transcriptScroll.ref} onScroll={transcriptScroll.onScroll}>
+          {transcript}
+        </div>
+      )}
     </div>
   )
 }

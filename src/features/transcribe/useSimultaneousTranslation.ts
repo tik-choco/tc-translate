@@ -64,13 +64,17 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const [targetLanguages, setTargetLanguages] = useState<string[]>(loadSimulTargetLanguages)
   const [entries, setEntries] = useState<SimulTranslationEntry[]>([])
 
+  // Mirrors pendingTextRef so the UI can keep showing finalized speech while
+  // it waits to be grouped into an entry.
+  const [pendingText, setPendingText] = useState('')
+
   const contextRef = useRef<string[]>([])
   const idCounterRef = useRef(0)
   const pendingTextRef = useRef('')
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const maxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const translationQueueRef = useRef<Promise<void>>(Promise.resolve())
-  const translateBufferedSegmentRef = useRef<(text: string) => Promise<void>>(async () => {})
+  const translateBufferedSegmentRef = useRef<(id: string, text: string, candidates: string[]) => Promise<void>>(async () => {})
   const lastQueuedRef = useRef<{ text: string; ts: number } | null>(null)
   const generationRef = useRef(0)
 
@@ -104,27 +108,45 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const discardPending = useCallback(() => {
     clearBufferTimers()
     pendingTextRef.current = ''
+    setPendingText('')
   }, [clearBufferTimers])
 
   const flushPending = useCallback(() => {
     clearBufferTimers()
     const text = pendingTextRef.current.trim()
     pendingTextRef.current = ''
-    if (!text) return
+    setPendingText('')
+    if (!text || targetLanguages.length === 0 || !hasProviderConfigured) return
 
     const now = Date.now()
     const lastQueued = lastQueuedRef.current
     if (lastQueued?.text === text && now - lastQueued.ts < simulSegmentDuplicateWindowMs) return
     lastQueuedRef.current = { text, ts: now }
 
+    // Show the entry right away: translations run one segment at a time, so
+    // the text would otherwise vanish until the earlier ones finish.
+    const id = `s${++idCounterRef.current}`
+    const candidates = targetLanguages
+    setEntries((current) =>
+      [
+        ...current,
+        {
+          id,
+          original: text,
+          ts: now,
+          results: candidates.map((language) => ({ language, text: '', status: 'pending' as const })),
+        },
+      ].slice(-maxSimulEntries),
+    )
+
     const generation = generationRef.current
     const translate = translateBufferedSegmentRef.current
     translationQueueRef.current = translationQueueRef.current
-      .then(() => (generation === generationRef.current ? translate(text) : undefined))
+      .then(() => (generation === generationRef.current ? translate(id, text, candidates) : undefined))
       // translateBufferedSegment handles per-request failures. This catch
       // keeps an unexpected failure from permanently rejecting the queue.
       .catch(() => {})
-  }, [clearBufferTimers])
+  }, [clearBufferTimers, targetLanguages, hasProviderConfigured])
 
   const setEnabled = useCallback(
     (next: boolean) => {
@@ -165,34 +187,18 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   }, [])
 
   const translateBufferedSegment = useCallback(
-    async (text: string) => {
-      const trimmed = text.trim()
-      if (!trimmed || targetLanguages.length === 0 || !hasProviderConfigured) return
-
-      const id = `s${++idCounterRef.current}`
+    async (id: string, text: string, candidates: string[]) => {
+      const generation = generationRef.current
       const contextText = contextRef.current.join('\n')
-      const candidates = targetLanguages
-
-      setEntries((current) =>
-        [
-          ...current,
-          {
-            id,
-            original: trimmed,
-            ts: Date.now(),
-            results: candidates.map((language) => ({ language, text: '', status: 'pending' as const })),
-          },
-        ].slice(-maxSimulEntries),
-      )
 
       let targets = candidates
       try {
         // Saver/fast modes skip the per-segment orchestrator request.
         const plan = settings.performanceMode !== 'normal'
-          ? planTranslationFanOutLocally(trimmed, candidates)
+          ? planTranslationFanOutLocally(text, candidates)
           : await planTranslationFanOut({
               settings,
-              text: trimmed,
+              text,
               candidateLanguages: candidates,
               contextText,
             })
@@ -214,8 +220,15 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
             const translated = await translateSegmentForLanguage({
               settings,
               targetLanguage: language,
-              text: trimmed,
+              text,
               contextText,
+              onProgress: (partial) =>
+                updateEntry(id, (entry) => ({
+                  ...entry,
+                  results: entry.results.map((result) =>
+                    result.language === language && result.status === 'pending' ? { ...result, text: partial } : result,
+                  ),
+                })),
             })
             updateEntry(id, (entry) => ({
               ...entry,
@@ -236,9 +249,10 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
         }),
       )
 
-      contextRef.current = [...contextRef.current, trimmed].slice(-simulContextSize)
+      if (generation !== generationRef.current) return
+      contextRef.current = [...contextRef.current, text].slice(-simulContextSize)
     },
-    [targetLanguages, hasProviderConfigured, settings, updateEntry],
+    [settings, updateEntry],
   )
 
   translateBufferedSegmentRef.current = translateBufferedSegment
@@ -250,6 +264,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
 
       const wasEmpty = !pendingTextRef.current
       pendingTextRef.current = appendFinalizedSegment(pendingTextRef.current, trimmed)
+      setPendingText(pendingTextRef.current)
 
       if (debounceTimerRef.current !== null) clearTimeout(debounceTimerRef.current)
       debounceTimerRef.current = null
@@ -279,6 +294,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
     addTargetLanguage,
     removeTargetLanguage,
     entries,
+    pendingText,
     submitSegment,
     flushPending,
     reset,
