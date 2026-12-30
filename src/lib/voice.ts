@@ -69,6 +69,13 @@ export async function synthesizeSpeech(params: {
   return response.blob()
 }
 
+// gpt-transcribe / gpt-live-transcribe replaced the single `language` hint with
+// a `languages` list (OpenAI docs: use one or the other); every other model
+// (gpt-4o-transcribe, whisper, local servers) still takes `language`.
+export function usesLanguageList(model: string): boolean {
+  return /(^|\/)gpt-(live-)?transcribe(-|$)/.test(model.trim())
+}
+
 export async function transcribeAudio(params: {
   connection: VoiceConnection
   model: string
@@ -84,7 +91,8 @@ export async function transcribeAudio(params: {
   const form = new FormData()
   form.append('file', params.audio, safeFileName)
   form.append('model', params.model.trim())
-  if (params.language?.trim()) form.append('language', params.language.trim())
+  const language = params.language?.trim()
+  if (language) form.append(usesLanguageList(params.model) ? 'languages[]' : 'language', language)
 
   const response = await fetch(`${params.connection.baseUrl}/audio/transcriptions`, {
     method: 'POST',

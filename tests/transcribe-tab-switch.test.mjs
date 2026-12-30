@@ -230,6 +230,7 @@ test('leaving Transcribe stops capture and keeps the transcript', async (t) => {
       open() {
         this.readyState = 1
         this.onopen()
+        this.onmessage({ data: JSON.stringify({ type: 'session.updated' }) })
       }
       send() {}
       close() { this.readyState = 3 }

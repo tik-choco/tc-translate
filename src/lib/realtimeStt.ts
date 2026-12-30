@@ -1,6 +1,6 @@
 import { bytesToBase64 } from '@tik-choco/mistai'
 import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
-import type { VoiceConnection } from './voice'
+import { usesLanguageList, type VoiceConnection } from './voice'
 
 // OpenAI Realtime API-compatible streaming transcription
 // (`/v1/realtime?intent=transcription` over WebSocket): mic audio is captured
@@ -8,10 +8,14 @@ import type { VoiceConnection } from './voice'
 // `input_audio_buffer.append` events; the server answers with
 // `conversation.item.input_audio_transcription.delta` while a turn is being
 // spoken and `.completed` (full transcript) when its server-side VAD closes
-// the turn. Callers treat a failed connect as "server doesn't speak realtime"
-// and fall back to the batch /audio/transcriptions path.
+// the turn. This speaks the GA protocol (`session.update` with
+// `type: 'transcription'`); OpenAI shut the beta one down on 2026-05-12.
+// The promise rejects if the server closes, errors, or stays silent before
+// acknowledging the session with `session.updated`: callers treat that as
+// "server doesn't speak realtime" and fall back to the batch
+// /audio/transcriptions path.
 
-const openTimeoutMs = 5000
+const readyTimeoutMs = 5000
 
 function toRealtimeUrl(baseUrl: string): string {
   return `${normalizeBaseUrl(baseUrl).replace(/^http/, 'ws')}/realtime?intent=transcription`
@@ -52,7 +56,6 @@ export function startRealtimeStt(params: {
         ? new WebSocket(toRealtimeUrl(params.connection.baseUrl), [
             'realtime',
             `openai-insecure-api-key.${apiKey}`,
-            'openai-beta.realtime-v1',
           ])
         : new WebSocket(toRealtimeUrl(params.connection.baseUrl))
     } catch (createError) {
@@ -60,22 +63,23 @@ export function startRealtimeStt(params: {
       return
     }
 
-    let opened = false
+    let ready = false
+    let started = false
     let stopped = false
     let stream: MediaStream | null = null
     let audioContext: AudioContext | null = null
     let source: MediaStreamAudioSourceNode | null = null
     let processor: ScriptProcessorNode | null = null
 
-    const openTimer = setTimeout(() => {
+    const readyTimer = setTimeout(() => {
       stop(new Error('Realtime transcription connection timed out.'))
-    }, openTimeoutMs)
+    }, readyTimeoutMs)
 
     function stop(reason: unknown): void {
       if (stopped) return
       stopped = true
       params.signal.removeEventListener('abort', onAbort)
-      clearTimeout(openTimer)
+      clearTimeout(readyTimer)
       if (processor) processor.onaudioprocess = null
       processor?.disconnect()
       source?.disconnect()
@@ -96,21 +100,29 @@ export function startRealtimeStt(params: {
 
     ws.onopen = () => {
       if (stopped) return
-      opened = true
-      clearTimeout(openTimer)
+      const model = params.model.trim()
+      const language = params.language?.trim()
       ws.send(
         JSON.stringify({
-          type: 'transcription_session.update',
+          type: 'session.update',
           session: {
-            input_audio_format: 'pcm16',
-            input_audio_transcription: {
-              model: params.model.trim(),
-              ...(params.language?.trim() ? { language: params.language.trim() } : {}),
+            type: 'transcription',
+            audio: {
+              input: {
+                format: { type: 'audio/pcm', rate: 24000 },
+                transcription: {
+                  model,
+                  ...(language ? (usesLanguageList(model) ? { languages: [language] } : { language }) : {}),
+                },
+                turn_detection: { type: 'server_vad' },
+              },
             },
-            turn_detection: { type: 'server_vad' },
           },
         }),
       )
+    }
+
+    function startCapture(): void {
       void (async () => {
         try {
           // Plain (non-exact) deviceId falls back to the default input when
@@ -137,6 +149,7 @@ export function startRealtimeStt(params: {
           // ScriptProcessor only runs while connected to the graph's output;
           // it produces silence, so nothing audible comes out of this.
           processor.connect(audioContext.destination)
+          started = true
           resolve()
         } catch (micError) {
           stop(micError)
@@ -152,23 +165,30 @@ export function startRealtimeStt(params: {
       } catch {
         return
       }
-      if (message.type === 'conversation.item.input_audio_transcription.delta') {
+      if (message.type === 'session.updated') {
+        if (ready) return
+        ready = true
+        clearTimeout(readyTimer)
+        startCapture()
+      } else if (message.type === 'conversation.item.input_audio_transcription.delta') {
         if (message.delta) params.onDelta(message.delta)
       } else if (message.type === 'conversation.item.input_audio_transcription.completed') {
         params.onSegment(message.transcript ?? '')
-      } else if (message.type === 'error') {
-        params.onError(message.error?.message || 'Realtime transcription error.')
+      } else if (message.type === 'error' || message.type === 'conversation.item.input_audio_transcription.failed') {
+        const errorMessage = message.error?.message || 'Realtime transcription error.'
+        if (ready) params.onError(errorMessage)
+        else stop(new Error(errorMessage))
       }
     }
 
     ws.onerror = () => {
-      if (!opened) stop(new Error('Realtime transcription connection failed.'))
+      if (!started) stop(new Error('Realtime transcription connection failed.'))
     }
 
     ws.onclose = () => {
       if (stopped) return
       stop(new Error('Realtime transcription connection closed.'))
-      if (opened) params.onClose()
+      if (started) params.onClose()
     }
   })
 }
