@@ -1,22 +1,20 @@
-import { resolveVoice } from '@tik-choco/mistai/llm-config'
-import { roomIdFromBaseUrl } from '@tik-choco/mistai/llm-config'
+import { networkVoiceModelParam, resolveVoice, roomIdFromBaseUrl, type SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { sttSegmentIntervalMs } from '../../constants'
 import { t } from '../../i18n'
 import { localizeNetworkError, requestNetworkStt } from '../../lib/network'
-import { networkVoiceModelParam } from '@tik-choco/mistai/llm-config'
 import { startRealtimeStt } from '../../lib/realtimeStt'
-import { resolveSttConnection, transcribeAudio } from '../../lib/voice'
-import type { SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
+import { SilenceSegmenter } from '../../lib/silenceSegmenter'
+import { resolveSttConnection, transcribeAudio, usesLanguageList } from '../../lib/voice'
 import type { SttSettings } from '../../types'
 
 // Configured-STT path for the Transcribe tab, tried in order:
 // 1. Realtime: the OpenAI Realtime API transcription intent (WebSocket,
-//    lib/realtimeStt.ts) - live deltas + server-VAD-finalized segments.
-//    Direct API connections only.
-// 2. Batch: if the realtime connect fails (server doesn't speak it), record
-//    with MediaRecorder, close off a segment every sttSegmentIntervalMs, and
-//    send each one to /audio/transcriptions (or Network STT) as one request.
+//    lib/realtimeStt.ts). Direct API connections only.
+// 2. Batch: record with MediaRecorder and send each chunk to
+//    /audio/transcriptions (or Network STT). Chunks are cut every
+//    sttSegmentIntervalMs, or at silences in two-way mode so that one chunk
+//    doesn't span two speakers.
 // TranscribePanel falls back to the browser's Web Speech API when no STT is
 // configured at all (or the STT engine is explicitly 'browser').
 // OpenAI-compatible STT endpoints take ISO-639-1 codes, not BCP-47 tags.
@@ -25,14 +23,48 @@ function toSttLanguage(speechLang: string): string {
   return base === 'fil' ? 'tl' : base
 }
 
-export function useSttSegments(params: {
+function tapAudio(stream: MediaStream) {
+  let context: AudioContext
+  let source: MediaStreamAudioSourceNode
+  let processor: ScriptProcessorNode
+  function close() {
+    if (processor) processor.onaudioprocess = null
+    processor?.disconnect()
+    source?.disconnect()
+    void context?.close().catch(() => {})
+  }
+  try {
+    context = new AudioContext()
+    source = context.createMediaStreamSource(stream)
+    processor = context.createScriptProcessor(1024, 1, 1)
+    source.connect(processor)
+    processor.connect(context.destination)
+    if (context.state === 'suspended') void context.resume().catch(() => {})
+    return { processor, context, close, segmenter: new SilenceSegmenter(15000) }
+  } catch {
+    close()
+    return null
+  }
+}
+
+type Capture = {
+  controller: AbortController
+  bidirectional: boolean
+  updateLanguages?: (codes: string[]) => void
+}
+
+export function useSttSegments<C = undefined>(params: {
   sttSettings: SttSettings
   llmConfig: SharedLlmConfigV1
   /** BCP-47 tag from the language picker (e.g. 'ja', 'en-US'). */
   speechLang: string
-  onSegment: (text: string) => void
+  /** ISO-639-1 codes of every spoken language in two-way mode, otherwise null. */
+  bidirectionalLanguages?: string[] | null
+  /** Snapshot taken as each utterance starts and handed back with its text. */
+  getContext?: () => C
+  onSegment: (text: string, info: { languages: string[]; context: C }) => void
 }) {
-  const { sttSettings, llmConfig, speechLang, onSegment } = params
+  const { sttSettings, llmConfig, speechLang, bidirectionalLanguages } = params
   const connection = resolveSttConnection(llmConfig)
   const resolvedVoice = resolveVoice(llmConfig, 'stt')
   const roomId = roomIdFromBaseUrl(connection.baseUrl)
@@ -52,40 +84,28 @@ export function useSttSegments(params: {
   const [error, setError] = useState('')
   const [mode, setMode] = useState<'realtime' | 'batch' | null>(null)
   const [liveText, setLiveText] = useState('')
-  const captureRef = useRef<AbortController | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
-  const recorderRef = useRef<MediaRecorder | null>(null)
-  const segmentTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const captureRef = useRef<Capture | null>(null)
   // Segments are transcribed strictly one at a time so results reach
   // onSegment in spoken order even when an earlier request is slow.
   const queueRef = useRef<Promise<void>>(Promise.resolve())
-  const onSegmentRef = useRef(onSegment)
-  onSegmentRef.current = onSegment
+  const latest = useRef(params)
+  latest.current = params
+  const getContext = () => latest.current.getContext?.() as C
+  const getLanguages = () => latest.current.bidirectionalLanguages?.slice() ?? [language]
 
-  const clearSegmentTimer = useCallback(() => {
-    if (segmentTimerRef.current === null) return
-    clearTimeout(segmentTimerRef.current)
-    segmentTimerRef.current = null
-  }, [])
-
-  function enqueueSegment(blob: Blob, fileName: string): void {
+  function enqueueSegment(blob: Blob, fileName: string, languages: string[], context: C): void {
     // Sub-1KB blobs are container headers with no audible audio; skip them.
     if (blob.size < 1024) return
     setPendingCount((count) => count + 1)
     queueRef.current = queueRef.current
       .then(async () => {
-        // The Network STT wire format has no language field; the hint is
-        // direct-API only.
-        const text = networkConfigured
-          ? await requestNetworkStt(roomId, { audio: blob, model: networkVoiceModelParam(voiceModel), fileName })
-          : await transcribeAudio({
-              connection,
-              model: voiceModel,
-              audio: blob,
-              fileName,
-              language,
-            })
-        if (text.trim()) onSegmentRef.current(text.trim())
+        const result = networkConfigured
+          ? {
+              text: await requestNetworkStt(roomId, { audio: blob, model: networkVoiceModelParam(voiceModel), fileName }),
+              languages: [],
+            }
+          : await transcribeAudio({ connection, model: voiceModel, audio: blob, fileName, languages })
+        if (result.text.trim()) latest.current.onSegment(result.text.trim(), { languages: result.languages, context })
       })
       .catch((segmentError) => {
         setError(localizeNetworkError(segmentError, t('stt-transcription-failed')))
@@ -93,48 +113,88 @@ export function useSttSegments(params: {
       .finally(() => setPendingCount((count) => count - 1))
   }
 
-  function startSegmentRecorder(stream: MediaStream, signal: AbortSignal): void {
-    const recorder = new MediaRecorder(stream)
-    const chunks: Blob[] = []
-    recorder.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.push(event.data)
+  function startBatch(stream: MediaStream, signal: AbortSignal): void {
+    const tap = bidirectionalLanguages != null ? tapAudio(stream) : null
+    let current: MediaRecorder
+    let timer: ReturnType<typeof setTimeout>
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      if (current?.state === 'recording') current.stop()
+      tap?.close()
+      stream.getTracks().forEach((track) => track.stop())
+    }, { once: true })
+
+    function record() {
+      const recorder = new MediaRecorder(stream)
+      current = recorder
+      const languages = getLanguages()
+      const chunks: Blob[] = []
+      let fixed = !tap || tap.context.state === 'suspended'
+      let context: C
+      if (fixed) context = getContext()
+      let speech = false
+      if (tap) {
+        tap.processor.onaudioprocess = (event) => {
+          if (recorder.state !== 'recording') return
+          fixed = false
+          const frame = event.inputBuffer.getChannelData(0)
+          const boundary = tap.segmenter.push(frame, tap.context.sampleRate)
+          if (boundary === 'start') {
+            speech = true
+            context = getContext()
+          } else if (boundary === 'end') recorder.stop()
+        }
+      }
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data)
+      }
+      recorder.onstop = () => {
+        clearTimeout(timer)
+        if (fixed || speech) {
+          const mimeType = recorder.mimeType || 'audio/webm'
+          const fileName = `segment.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`
+          enqueueSegment(new Blob(chunks, { type: mimeType }), fileName, languages, context)
+        }
+        if (!signal.aborted) record()
+      }
+      recorder.start()
+      // Bound idle files without cutting through speech or its onset window.
+      timer = setTimeout(function recycle() {
+        if (recorder.state !== 'recording') return
+        if (tap?.context.state === 'suspended') {
+          if (!fixed && !speech) context = getContext()
+          fixed = true
+        }
+        if (fixed || !tap?.segmenter.hasActivity) recorder.stop()
+        else timer = setTimeout(recycle, sttSegmentIntervalMs)
+      }, sttSegmentIntervalMs)
     }
-    recorder.onstop = () => {
-      const mimeType = recorder.mimeType || 'audio/webm'
-      enqueueSegment(new Blob(chunks, { type: mimeType }), `segment.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`)
-      if (!signal.aborted) startSegmentRecorder(stream, signal)
-    }
-    recorderRef.current = recorder
-    recorder.start()
-    clearSegmentTimer()
-    segmentTimerRef.current = setTimeout(() => {
-      if (recorder.state !== 'inactive') recorder.stop()
-    }, sttSegmentIntervalMs)
+    record()
   }
 
   async function start(): Promise<void> {
     if (unresolved) { setError(t('voice-connection-unresolved')); return }
     if (!configured || captureRef.current) return
-    const capture = new AbortController()
+    const capture: Capture = { controller: new AbortController(), bidirectional: bidirectionalLanguages != null }
     captureRef.current = capture
-    const { signal } = capture
+    const { signal } = capture.controller
     setError('')
 
-    // Realtime first (direct API only - the Network transport has no
-    // streaming STT). A server without the realtime endpoint fails the
-    // WebSocket connect and we silently fall through to the batch path.
+    // Only direct API connections support realtime. Fall through to batch
+    // if the server doesn't speak the transcription protocol.
     if (apiConfigured) {
       try {
-        await startRealtimeStt({
+        let languages = getLanguages()
+        const handle = await startRealtimeStt({
           signal,
           connection,
           model: voiceModel,
           micDeviceId: sttSettings.micDeviceId,
-          language,
-          onDelta: (delta) => setLiveText((current) => current + delta),
-          onSegment: (text) => {
-            setLiveText('')
-            if (text.trim()) onSegmentRef.current(text.trim())
+          languages,
+          getContext,
+          onLiveText: setLiveText,
+          onSegment: (text, info) => {
+            if (text.trim()) latest.current.onSegment(text.trim(), info)
           },
           onError: (message) => setError(message),
           onClose: () => {
@@ -143,6 +203,16 @@ export function useSttSegments(params: {
           },
         })
         if (signal.aborted) return
+        if (capture.bidirectional) {
+          capture.updateLanguages = (codes) => {
+            if (codes.join() === languages.join()) return
+            if (usesLanguageList(voiceModel) || codes.length === 1 || languages.length === 1) {
+              handle.setLanguages(codes)
+            }
+            languages = codes.slice()
+          }
+          capture.updateLanguages(getLanguages())
+        }
         setMode('realtime')
         setIsListening(true)
         return
@@ -153,8 +223,6 @@ export function useSttSegments(params: {
     }
 
     try {
-      // Plain (non-exact) deviceId falls back to the default input when the
-      // chosen mic is unplugged, mirroring hooks/useTranscription.
       const micDeviceId = sttSettings.micDeviceId.trim()
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: micDeviceId ? { deviceId: micDeviceId } : true,
@@ -163,10 +231,9 @@ export function useSttSegments(params: {
         stream.getTracks().forEach((track) => track.stop())
         return
       }
-      streamRef.current = stream
+      startBatch(stream, signal)
       setMode('batch')
       setIsListening(true)
-      startSegmentRecorder(stream, signal)
     } catch (permissionError) {
       if (signal.aborted) return
       stop()
@@ -175,17 +242,12 @@ export function useSttSegments(params: {
   }
 
   const stop = useCallback(() => {
-    clearSegmentTimer()
-    captureRef.current?.abort()
+    captureRef.current?.controller.abort()
     captureRef.current = null
     setIsListening(false)
     setMode(null)
     setLiveText('')
-    if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
-    recorderRef.current = null
-    streamRef.current?.getTracks().forEach((track) => track.stop())
-    streamRef.current = null
-  }, [clearSegmentTimer])
+  }, [])
 
   function toggle(): void {
     if (captureRef.current) stop()
@@ -193,6 +255,14 @@ export function useSttSegments(params: {
   }
 
   useEffect(() => stop, [stop])
+  useEffect(() => {
+    const capture = captureRef.current
+    if (!capture) return
+    if (capture.bidirectional !== (bidirectionalLanguages != null)) {
+      stop()
+      void start()
+    } else if (bidirectionalLanguages) capture.updateLanguages?.(bidirectionalLanguages)
+  }, [bidirectionalLanguages?.join()])
 
   return { unresolved, configured, isListening, isTranscribing: pendingCount > 0, error, mode, liveText, toggle, stop }
 }

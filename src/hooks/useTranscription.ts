@@ -77,8 +77,8 @@ export function useTranscription({ sttSettings, llmConfig, speechLang, onTranscr
 
     setIsTranscribing(true)
     try {
-      const text = networkConfigured
-        ? await requestNetworkStt(roomId, { audio, model: networkVoiceModelParam(voiceModel), fileName })
+      const { text } = networkConfigured
+        ? { text: await requestNetworkStt(roomId, { audio, model: networkVoiceModelParam(voiceModel), fileName }) }
         : await transcribeAudio({
             connection,
             model: voiceModel,

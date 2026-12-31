@@ -56,11 +56,27 @@ export function SimulStream({ active, entries, targetLanguages, isListening, pen
         {entries.map((entry) => {
           const results = entry.results.filter((result) => result.status !== 'skipped')
           // With a single target the chip above already names the language.
-          const labelled = results.length > 1 || targetLanguages.length > 1 || results[0]?.language !== targetLanguages[0]
+          const labelled = Boolean(entry.direction) || results.length > 1 || targetLanguages.length > 1 || results[0]?.language !== targetLanguages[0]
           return (
             <div class="transcribe-simul-entry" key={entry.id} aria-busy={results.some((result) => result.status === 'pending')}>
               <div class="transcribe-simul-source">
-                <p class="transcribe-simul-original" dir="auto">{entry.original}</p>
+                {entry.direction ? (
+                  <span
+                    class={`transcribe-simul-source-lang ${entry.direction}`}
+                    title={entry.direction === 'unknown' ? t('transcribe-simul-source-unknown-title') : undefined}
+                  >
+                    {entry.sourceLanguage
+                      ? languageDisplayName(entry.sourceLanguage)
+                      : t(entry.direction === 'detecting' ? 'transcribe-simul-source-detecting' : 'transcribe-simul-source-unknown')}
+                  </span>
+                ) : null}
+                <p
+                  class="transcribe-simul-original"
+                  lang={entry.direction && entry.sourceLanguage ? speechCodeForLanguage(entry.sourceLanguage) : undefined}
+                  dir="auto"
+                >
+                  {entry.original}
+                </p>
                 <time class="transcribe-simul-time" dateTime={new Date(entry.ts).toISOString()}>{formatTime(entry.ts)}</time>
               </div>
               <div class={`transcribe-simul-results ${labelled ? 'labelled' : ''}`}>

@@ -76,14 +76,27 @@ export function usesLanguageList(model: string): boolean {
   return /(^|\/)gpt-(live-)?transcribe(-|$)/.test(model.trim())
 }
 
+// These models reject server-side VAD in realtime sessions (OpenAI docs), so the
+// client has to end each turn itself.
+export function needsManualCommit(model: string): boolean {
+  return /(^|\/)gpt-(live-transcribe|realtime-whisper)(-|$)/.test(model.trim())
+}
+
+export function transcriptionLanguages(languages: unknown): string[] {
+  if (!Array.isArray(languages)) return []
+  return languages.flatMap((entry) =>
+    typeof entry?.code === 'string' && /^[a-z]{2,3}(-|$)/i.test(entry.code) ? [entry.code.toLowerCase()] : [],
+  )
+}
+
 export async function transcribeAudio(params: {
   connection: VoiceConnection
   model: string
   audio: Blob
   fileName?: string
-  /** ISO-639-1 hint for the recognizer (e.g. 'ja'); omit for auto-detect. */
-  language?: string
-}): Promise<string> {
+  /** ISO-639-1 hints for the recognizer; omit for auto-detect. */
+  languages?: string[]
+}): Promise<{ text: string; languages: string[] }> {
   // fileName can be peer-supplied (LLM Network STT), so strip path separators,
   // quotes, and CR/LF before it lands in the multipart Content-Disposition header.
   const safeFileName = (params.fileName ?? 'recording.webm').replace(/[\r\n"\\/]+/g, '_').slice(0, 255)
@@ -91,8 +104,10 @@ export async function transcribeAudio(params: {
   const form = new FormData()
   form.append('file', params.audio, safeFileName)
   form.append('model', params.model.trim())
-  const language = params.language?.trim()
-  if (language) form.append(usesLanguageList(params.model) ? 'languages[]' : 'language', language)
+  const languages = params.languages?.map((code) => code.trim()).filter(Boolean) ?? []
+  if (usesLanguageList(params.model)) {
+    for (const code of languages) form.append('languages[]', code)
+  } else if (languages.length === 1) form.append('language', languages[0])
 
   const response = await fetch(`${params.connection.baseUrl}/audio/transcriptions`, {
     method: 'POST',
@@ -114,5 +129,5 @@ export async function transcribeAudio(params: {
     throw new MistaiError('UPSTREAM_BAD_RESPONSE', 'The provider returned an empty transcription.')
   }
 
-  return text
+  return { text, languages: transcriptionLanguages(payload.languages) }
 }

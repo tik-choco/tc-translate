@@ -12,14 +12,18 @@ import {
 } from '../../constants'
 import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import { localizeNetworkError } from '../../lib/network'
+import { resolveSpokenLanguage } from '../../lib/conversationLanguage'
 import {
+  identifySpokenLanguage,
   planTranslationFanOut,
   planTranslationFanOutLocally,
   translateSegmentForLanguage,
 } from '../../lib/simultaneousTranslate'
 import {
+  loadSimulBidirectional,
   loadSimulTargetLanguages,
   loadSimulTranslateEnabled,
+  saveSimulBidirectional,
   saveSimulTargetLanguages,
   saveSimulTranslateEnabled,
 } from '../../lib/storage'
@@ -39,8 +43,20 @@ export type SimulTranslationEntry = {
   original: string
   ts: number
   sourceLanguage?: string
+  /** Set for two-way entries, whose direction the caption has to spell out. */
+  direction?: 'detecting' | 'known' | 'unknown'
   results: SimulTranslationResult[]
 }
+
+/** What was in effect when an utterance started, plus what its recognizer reported. */
+export type SimulUtterance = {
+  /** Every conversation language in two-way mode, otherwise null. */
+  conversation: string[] | null
+  detectedLanguages: string[]
+}
+
+// Two-way only: the direction an utterance was given when it was submitted.
+type Direction = { languages: string[]; source: string | undefined }
 
 const sentenceEndPattern = /[.!?。！？…][\]）)」』】〉》”’]*$/u
 const latinWordEndPattern = /[A-Za-z0-9]$/
@@ -61,6 +77,7 @@ function appendFinalizedSegment(current: string, next: string): string {
 // calls; this hook owns the per-segment state machine and history/context.
 export function useSimultaneousTranslation(settings: ProviderSettings) {
   const [enabled, setEnabledState] = useState<boolean>(loadSimulTranslateEnabled)
+  const [bidirectional, setBidirectionalState] = useState<boolean>(loadSimulBidirectional)
   const [targetLanguages, setTargetLanguages] = useState<string[]>(loadSimulTargetLanguages)
   const [entries, setEntries] = useState<SimulTranslationEntry[]>([])
 
@@ -71,10 +88,13 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const contextRef = useRef<string[]>([])
   const idCounterRef = useRef(0)
   const pendingTextRef = useRef('')
+  const pendingDirectionRef = useRef<Direction | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const maxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const translationQueueRef = useRef<Promise<void>>(Promise.resolve())
-  const translateBufferedSegmentRef = useRef<(id: string, text: string, candidates: string[]) => Promise<void>>(async () => {})
+  const translateBufferedSegmentRef = useRef<
+    (id: string, text: string, candidates: string[], direction: Direction | null) => Promise<void>
+  >(async () => {})
   const lastQueuedRef = useRef<{ text: string; ts: number } | null>(null)
   const generationRef = useRef(0)
 
@@ -108,16 +128,25 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const discardPending = useCallback(() => {
     clearBufferTimers()
     pendingTextRef.current = ''
+    pendingDirectionRef.current = null
     setPendingText('')
   }, [clearBufferTimers])
 
   const flushPending = useCallback(() => {
     clearBufferTimers()
     const text = pendingTextRef.current.trim()
+    const direction = pendingDirectionRef.current
     pendingTextRef.current = ''
+    pendingDirectionRef.current = null
     setPendingText('')
-    if (!text || targetLanguages.length === 0 || !hasProviderConfigured) return
+    const candidates = direction
+      ? direction.languages.filter((language) => language !== direction.source)
+      : targetLanguages
+    if (!text || candidates.length === 0 || !hasProviderConfigured) return
 
+    const entryDirection: SimulTranslationEntry['direction'] = !direction
+      ? undefined
+      : direction.source ? 'known' : settings.performanceMode === 'normal' ? 'detecting' : 'unknown'
     const now = Date.now()
     const lastQueued = lastQueuedRef.current
     if (lastQueued?.text === text && now - lastQueued.ts < simulSegmentDuplicateWindowMs) return
@@ -126,7 +155,6 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
     // Show the entry right away: translations run one segment at a time, so
     // the text would otherwise vanish until the earlier ones finish.
     const id = `s${++idCounterRef.current}`
-    const candidates = targetLanguages
     setEntries((current) =>
       [
         ...current,
@@ -134,6 +162,8 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
           id,
           original: text,
           ts: now,
+          sourceLanguage: direction?.source,
+          direction: entryDirection,
           results: candidates.map((language) => ({ language, text: '', status: 'pending' as const })),
         },
       ].slice(-maxSimulEntries),
@@ -142,11 +172,11 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
     const generation = generationRef.current
     const translate = translateBufferedSegmentRef.current
     translationQueueRef.current = translationQueueRef.current
-      .then(() => (generation === generationRef.current ? translate(id, text, candidates) : undefined))
+      .then(() => (generation === generationRef.current ? translate(id, text, candidates, direction) : undefined))
       // translateBufferedSegment handles per-request failures. This catch
       // keeps an unexpected failure from permanently rejecting the queue.
       .catch(() => {})
-  }, [clearBufferTimers, targetLanguages, hasProviderConfigured])
+  }, [clearBufferTimers, targetLanguages, hasProviderConfigured, settings.performanceMode])
 
   const setEnabled = useCallback(
     (next: boolean) => {
@@ -156,6 +186,11 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
     },
     [discardPending],
   )
+
+  const setBidirectional = useCallback((next: boolean) => {
+    setBidirectionalState(next)
+    saveSimulBidirectional(next)
+  }, [])
 
   const addTargetLanguage = useCallback((language: string) => {
     setTargetLanguages((current) => {
@@ -187,31 +222,46 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   }, [])
 
   const translateBufferedSegment = useCallback(
-    async (id: string, text: string, candidates: string[]) => {
+    async (id: string, text: string, candidates: string[], direction: Direction | null) => {
       const generation = generationRef.current
       const contextText = contextRef.current.join('\n')
 
       let targets = candidates
-      try {
-        // Saver/fast modes skip the per-segment orchestrator request.
-        const plan = settings.performanceMode !== 'normal'
-          ? planTranslationFanOutLocally(text, candidates)
-          : await planTranslationFanOut({
-              settings,
-              text,
-              candidateLanguages: candidates,
-              contextText,
-            })
-        targets = plan.targets
+      let source = direction?.source
+      if (direction && !source && settings.performanceMode === 'normal') {
+        source = await identifySpokenLanguage({ settings, text, languages: direction.languages, contextText })
+          // Best-effort, like the planning below: unknown goes to everyone.
+          .catch(() => undefined)
+        targets = candidates.filter((language) => language !== source)
         updateEntry(id, (entry) => ({
           ...entry,
-          sourceLanguage: plan.sourceLanguage || entry.sourceLanguage,
-          results: entry.results.map((result) =>
-            targets.includes(result.language) ? result : { ...result, status: 'skipped' },
-          ),
+          sourceLanguage: source,
+          direction: source ? 'known' : 'unknown',
+          results: entry.results.map((result) => (result.language === source ? { ...result, status: 'skipped' } : result)),
         }))
-      } catch {
-        // Planning is best-effort: fall back to translating every candidate.
+      }
+      if (!direction) {
+        try {
+          // Saver/fast modes skip the per-segment orchestrator request.
+          const plan = settings.performanceMode !== 'normal'
+            ? planTranslationFanOutLocally(text, candidates)
+            : await planTranslationFanOut({
+                settings,
+                text,
+                candidateLanguages: candidates,
+                contextText,
+              })
+          targets = plan.targets
+          updateEntry(id, (entry) => ({
+            ...entry,
+            sourceLanguage: plan.sourceLanguage || entry.sourceLanguage,
+            results: entry.results.map((result) =>
+              targets.includes(result.language) ? result : { ...result, status: 'skipped' },
+            ),
+          }))
+        } catch {
+          // Planning is best-effort: fall back to translating every candidate.
+        }
       }
 
       await Promise.all(
@@ -222,6 +272,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
               targetLanguage: language,
               text,
               contextText,
+              mayBeInTargetLanguage: Boolean(direction && !source),
               onProgress: (partial) =>
                 updateEntry(id, (entry) => ({
                   ...entry,
@@ -258,9 +309,22 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   translateBufferedSegmentRef.current = translateBufferedSegment
 
   const submitSegment = useCallback(
-    (text: string) => {
+    (text: string, utterance?: SimulUtterance) => {
       const trimmed = text.trim()
-      if (!enabled || !trimmed || targetLanguages.length === 0 || !hasProviderConfigured) return
+      const languages = utterance?.conversation
+      if (!enabled || !trimmed || (!languages && targetLanguages.length === 0) || !hasProviderConfigured) return
+
+      const direction = languages
+        ? { languages, source: resolveSpokenLanguage({ text: trimmed, detectedCodes: utterance.detectedLanguages, languages }) }
+        : null
+      // Fragments are only joined when they surely share a speaker's language
+      // and settings; otherwise a quick reply would blend into the question.
+      const pending = pendingDirectionRef.current
+      const joinable = pending && direction
+        ? pending.source !== undefined && pending.source === direction.source && pending.languages.join() === direction.languages.join()
+        : !pending && !direction
+      if (pendingTextRef.current && !joinable) flushPending()
+      pendingDirectionRef.current = direction
 
       const wasEmpty = !pendingTextRef.current
       pendingTextRef.current = appendFinalizedSegment(pendingTextRef.current, trimmed)
@@ -289,6 +353,8 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   return {
     enabled,
     setEnabled,
+    bidirectional,
+    setBidirectional,
     targetLanguages,
     canAddLanguage,
     addTargetLanguage,

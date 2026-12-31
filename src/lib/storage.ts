@@ -17,6 +17,7 @@ import {
   replyAutoBackCheckStorageKey,
   replyAutoCopyStorageKey,
   settingsStorageKey,
+  simulBidirectionalStorageKey,
   simulTranslateEnabledStorageKey,
   simulTranslateLanguagesStorageKey,
   sttSettingsStorageKey,
@@ -189,6 +190,18 @@ export function saveSimulTranslateEnabled(enabled: boolean): void {
     localStorage.setItem(simulTranslateEnabledStorageKey, enabled ? '1' : '0')
   } catch (err) {
     console.warn('tc-translate: failed to save simultaneous translation toggle', err)
+  }
+}
+
+export function loadSimulBidirectional(): boolean {
+  return localStorage.getItem(simulBidirectionalStorageKey) === '1'
+}
+
+export function saveSimulBidirectional(bidirectional: boolean): void {
+  try {
+    localStorage.setItem(simulBidirectionalStorageKey, bidirectional ? '1' : '0')
+  } catch (err) {
+    console.warn('tc-translate: failed to save two-way translation toggle', err)
   }
 }
 

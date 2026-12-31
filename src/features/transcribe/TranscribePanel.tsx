@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { languageOptions, transcribeLangStorageKey } from '../../constants'
 import { t } from '../../i18n'
 import { appendTranscript } from '../../lib/format'
+import { conversationLanguages, languageForSpeechCode, sttLanguageCodes } from '../../lib/conversationLanguage'
 import { languageDisplayName, languageOptionLabel } from '../../lib/language'
 import { HelpTip } from '../../components/HelpTip'
 import { ProviderSetupGuide } from '../../components/ProviderSetupGuide'
@@ -66,16 +67,24 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
   // Configured STT (API/Network) takes priority via the batch-segment path;
   // the browser's live recognition is the fallback when none is configured.
   const handleSttSegment = useCallback(
-    (text: string) => {
-      void simul.submitSegment(text)
+    (text: string, info: { languages: string[]; context: string[] | null }) => {
+      void simul.submitSegment(text, { conversation: info.context, detectedLanguages: info.languages })
       setLogText((current) => (keepLog ? appendTranscript(current, text) : text))
     },
     [simul.submitSegment, keepLog],
   )
-  const stt = useSttSegments({
+  // The browser recognizer listens for exactly one language, so it would turn
+  // the other speakers into nonsense; every other engine can auto-detect.
+  const bidirectionalSupported = sttSettings.engine !== 'browser'
+  const conversation = conversationLanguages(speech.lang, simul.targetLanguages)
+  const bidirectionalOn = simul.enabled && simul.bidirectional && bidirectionalSupported
+  const activeConversation = bidirectionalOn && conversation.length > 1 ? conversation : null
+  const stt = useSttSegments<string[] | null>({
     sttSettings,
     llmConfig,
     speechLang: speech.lang,
+    bidirectionalLanguages: activeConversation && sttLanguageCodes(activeConversation),
+    getContext: () => activeConversation,
     onSegment: handleSttSegment,
   })
   const usingApiStt = stt.configured || stt.unresolved
@@ -99,9 +108,10 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
   const currentText = usingApiStt ? stt.liveText : speech.interim
   const transcriptScroll = useStickToBottom([currentText, logText, active, showStream])
 
+  const ownLanguage = bidirectionalOn ? languageForSpeechCode(speech.lang) : undefined
   const availableLanguages = useMemo(
-    () => languageOptions.filter((language) => !simul.targetLanguages.includes(language)),
-    [simul.targetLanguages],
+    () => languageOptions.filter((language) => language !== ownLanguage && !simul.targetLanguages.includes(language)),
+    [simul.targetLanguages, ownLanguage],
   )
 
   useEffect(() => {
@@ -185,8 +195,24 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
 
       {simul.enabled ? (
         <div class="transcribe-simul-languages">
-          <span class="transcribe-simul-languages-label">{t('transcribe-simul-languages-label')}</span>
-          {simul.targetLanguages.map((language) => (
+          <div class="transcribe-keep-log">
+            <Switch
+              label={t('transcribe-simul-bidirectional')}
+              checked={bidirectionalOn}
+              disabled={!bidirectionalSupported}
+              onChange={simul.setBidirectional}
+            />
+            {t('transcribe-simul-bidirectional')}
+            <HelpTip topic={t('transcribe-simul-bidirectional')}><p>{t('transcribe-simul-bidirectional-help')}</p></HelpTip>
+          </div>
+          {bidirectionalSupported ? null : (
+            <span class="transcribe-simul-hint">{t('transcribe-simul-bidirectional-browser')}</span>
+          )}
+          <span class="transcribe-simul-languages-label">
+            {t(bidirectionalOn ? 'transcribe-simul-conversation-label' : 'transcribe-simul-languages-label')}
+          </span>
+          {ownLanguage ? <span class="transcribe-simul-chip fixed">{languageDisplayName(ownLanguage)}</span> : null}
+          {simul.targetLanguages.filter((language) => language !== ownLanguage).map((language) => (
             <span class="transcribe-simul-chip" key={language}>
               {languageDisplayName(language)}
               <button
@@ -222,6 +248,8 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
           ) : null}
           {simul.targetLanguages.length === 0 ? (
             <span class="transcribe-simul-hint">{t('transcribe-simul-no-languages')}</span>
+          ) : bidirectionalOn && !activeConversation ? (
+            <span class="transcribe-simul-hint">{t('transcribe-simul-bidirectional-one-language')}</span>
           ) : null}
         </div>
       ) : null}

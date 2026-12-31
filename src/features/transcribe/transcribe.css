@@ -129,6 +129,10 @@
   font-size: 0.85em;
 }
 
+.transcribe-simul-chip.fixed {
+  padding-right: 10px;
+}
+
 .transcribe-simul-chip-remove {
   display: inline-flex;
   align-items: center;
@@ -211,6 +215,18 @@
   gap: 12px;
   color: var(--text-muted);
   font-size: 0.875rem;
+}
+
+.transcribe-simul-source-lang {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.transcribe-simul-source-lang.detecting,
+.transcribe-simul-source-lang.unknown {
+  font-weight: 400;
+  font-style: italic;
 }
 
 .transcribe-simul-original {
