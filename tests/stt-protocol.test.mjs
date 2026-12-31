@@ -195,6 +195,32 @@ test('manual VAD sends buffered onset, trailing silence and one commit per utter
   assert.deepEqual(session.info.map((info) => info.context), ['later', 'initial', 'second'])
 })
 
+test('server VAD defers language changes until commit and uses the latest selection', async (t) => {
+  const s = await connected(t)
+  const handle = await s.done
+  s.receive({ type: 'input_audio_buffer.speech_started', item_id: 'a' })
+  handle.setLanguages(['ja', 'fr'])
+  handle.setLanguages(['ja', 'zh'])
+  assert.equal(s.sent.length, 1)
+  s.commit('a')
+  assert.equal(s.sent.length, 2)
+  assert.deepEqual(s.sent.at(-1).session.audio.input.transcription.languages, ['ja', 'zh'])
+})
+
+test('manual VAD updates language hints after sending the local commit', async (t) => {
+  const s = await connected(t, 'gpt-live-transcribe')
+  const handle = await s.done
+  const feed = (value) => s.processor.onaudioprocess({
+    inputBuffer: { getChannelData: () => new Float32Array(480).fill(value) },
+  })
+  for (let i = 0; i < 12; i++) feed(0.1)
+  handle.setLanguages(['fr', 'zh'])
+  assert.equal(s.sent.filter((message) => message.type === 'session.update').length, 1)
+  for (let i = 0; i < 35; i++) feed(0)
+  assert.equal(s.sent.at(-2).type, 'input_audio_buffer.commit')
+  assert.deepEqual(s.sent.at(-1).session.audio.input.transcription.languages, ['fr', 'zh'])
+})
+
 test('live text spans unfinished turns and contexts are captured at speech start or first sight', async (t) => {
   const s = await connected(t)
   s.receive({ type: 'input_audio_buffer.speech_started', item_id: 'a' })
@@ -210,7 +236,7 @@ test('live text spans unfinished turns and contexts are captured at speech start
   assert.equal(s.live.at(-1), 'B!')
   s.finish('b')
   assert.equal(s.live.at(-1), '')
-  assert.deepEqual(s.info, [{ context: 'initial', languages: ['fr'] }, { context: 'next', languages: [] }])
+  assert.deepEqual(s.info.map(({ context, languages }) => ({ context, languages })), [{ context: 'initial', languages: ['fr'] }, { context: 'next', languages: [] }])
 })
 
 test('committed items complete in spoken order while unannounced items pass through', async (t) => {
@@ -264,8 +290,9 @@ test('five seconds unblocks a result without losing a late completion or its con
   t.mock.timers.tick(1)
   assert.deepEqual(s.segments, ['b'])
   s.finish('a')
-  assert.deepEqual(s.segments, ['b', 'a'])
-  assert.equal(s.info[1].context, 'initial')
+  const ordered = s.info.map(({ order, context }, i) => ({ order, context, text: s.segments[i] }))
+    .sort((a, b) => a.order - b.order)
+  assert.deepEqual(ordered.map(({ text, context }) => [text, context]), [['a', 'initial'], ['b', 'later']])
 })
 
 test('abort and server close flush all held results in order', async (t) => {

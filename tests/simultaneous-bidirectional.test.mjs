@@ -280,6 +280,25 @@ test('captions keep the spoken order when completions and translations finish in
   assert.deepEqual(view.targetsOf('就在前面。'), ['Japanese', 'English'])
 })
 
+test('late fragments are inserted in spoken order in captions and the transcript after timeout', async (t) => {
+  const view = await mount(t)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const first = view.commit()
+  const second = view.commit()
+  const third = view.commit()
+  view.complete(third, '三句目です。', 'ja')
+  act(() => t.mock.timers.tick(5000))
+  await flush()
+  assert.deepEqual(view.originals(), ['三句目です。'])
+  view.complete(second, '你好', 'zh')
+  view.complete(first, '最初です', 'ja')
+  await flush()
+  assert.deepEqual(view.originals(), ['最初です', '你好', '三句目です。'])
+  assert.equal(view.byClass('transcribe-log')[0].textContent, '最初です你好三句目です。')
+  assert.deepEqual(view.targetsOf('最初です'), [simplified])
+  assert.deepEqual(view.targetsOf('你好'), ['Japanese'])
+})
+
 test('a reply in the other language is never joined to the previous fragment', async (t) => {
   const view = await mount(t)
   view.complete(view.commit(), 'そうです', 'ja')

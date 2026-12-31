@@ -1,3 +1,4 @@
+import { nextSpeechOrder } from '../../lib/speechOrder'
 import { networkVoiceModelParam, resolveVoice, roomIdFromBaseUrl, type SharedLlmConfigV1 } from '@tik-choco/mistai/llm-config'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { sttSegmentIntervalMs } from '../../constants'
@@ -62,7 +63,7 @@ export function useSttSegments<C = undefined>(params: {
   bidirectionalLanguages?: string[] | null
   /** Snapshot taken as each utterance starts and handed back with its text. */
   getContext?: () => C
-  onSegment: (text: string, info: { languages: string[]; context: C }) => void
+  onSegment: (text: string, info: { order: number; languages: string[]; context: C }) => void
 }) {
   const { sttSettings, llmConfig, speechLang, bidirectionalLanguages } = params
   const connection = resolveSttConnection(llmConfig)
@@ -93,7 +94,11 @@ export function useSttSegments<C = undefined>(params: {
   const getContext = () => latest.current.getContext?.() as C
   const getLanguages = () => latest.current.bidirectionalLanguages?.slice() ?? [language]
 
-  function enqueueSegment(blob: Blob, fileName: string, languages: string[], context: C): void {
+  function snapshot() {
+    return { order: nextSpeechOrder(), languages: getLanguages(), context: getContext() }
+  }
+
+  function enqueueSegment(blob: Blob, fileName: string, { order, languages, context }: ReturnType<typeof snapshot>): void {
     // Sub-1KB blobs are container headers with no audible audio; skip them.
     if (blob.size < 1024) return
     setPendingCount((count) => count + 1)
@@ -105,7 +110,7 @@ export function useSttSegments<C = undefined>(params: {
               languages: [],
             }
           : await transcribeAudio({ connection, model: voiceModel, audio: blob, fileName, languages })
-        if (result.text.trim()) latest.current.onSegment(result.text.trim(), { languages: result.languages, context })
+        if (result.text.trim()) latest.current.onSegment(result.text.trim(), { order, languages: result.languages, context })
       })
       .catch((segmentError) => {
         setError(localizeNetworkError(segmentError, t('stt-transcription-failed')))
@@ -127,21 +132,18 @@ export function useSttSegments<C = undefined>(params: {
     function record() {
       const recorder = new MediaRecorder(stream)
       current = recorder
-      const languages = getLanguages()
       const chunks: Blob[] = []
       let fixed = !tap || tap.context.state === 'suspended'
-      let context: C
-      if (fixed) context = getContext()
-      let speech = false
+      let utterance = fixed ? snapshot() : undefined
       if (tap) {
         tap.processor.onaudioprocess = (event) => {
           if (recorder.state !== 'recording') return
+          if (fixed) utterance = undefined
           fixed = false
           const frame = event.inputBuffer.getChannelData(0)
           const boundary = tap.segmenter.push(frame, tap.context.sampleRate)
           if (boundary === 'start') {
-            speech = true
-            context = getContext()
+            utterance = snapshot()
           } else if (boundary === 'end') recorder.stop()
         }
       }
@@ -150,10 +152,10 @@ export function useSttSegments<C = undefined>(params: {
       }
       recorder.onstop = () => {
         clearTimeout(timer)
-        if (fixed || speech) {
+        if (utterance) {
           const mimeType = recorder.mimeType || 'audio/webm'
           const fileName = `segment.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`
-          enqueueSegment(new Blob(chunks, { type: mimeType }), fileName, languages, context)
+          enqueueSegment(new Blob(chunks, { type: mimeType }), fileName, utterance)
         }
         if (!signal.aborted) record()
       }
@@ -162,7 +164,7 @@ export function useSttSegments<C = undefined>(params: {
       timer = setTimeout(function recycle() {
         if (recorder.state !== 'recording') return
         if (tap?.context.state === 'suspended') {
-          if (!fixed && !speech) context = getContext()
+          utterance ??= snapshot()
           fixed = true
         }
         if (fixed || !tap?.segmenter.hasActivity) recorder.stop()

@@ -1,3 +1,4 @@
+import { insertBySpeechOrder } from '../../lib/speechOrder'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
   defaultResolvedProvider,
@@ -39,6 +40,7 @@ export type SimulTranslationResult = {
 }
 
 export type SimulTranslationEntry = {
+  order: number
   id: string
   original: string
   ts: number
@@ -50,6 +52,7 @@ export type SimulTranslationEntry = {
 
 /** What was in effect when an utterance started, plus what its recognizer reported. */
 export type SimulUtterance = {
+  order: number
   /** Every conversation language in two-way mode, otherwise null. */
   conversation: string[] | null
   detectedLanguages: string[]
@@ -85,7 +88,9 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   // it waits to be grouped into an entry.
   const [pendingText, setPendingText] = useState('')
 
-  const contextRef = useRef<string[]>([])
+  const contextRef = useRef<{ order: number; text: string }[]>([])
+  const lastOrderRef = useRef(0)
+  const pendingOrderRef = useRef(0)
   const idCounterRef = useRef(0)
   const pendingTextRef = useRef('')
   const pendingDirectionRef = useRef<Direction | null>(null)
@@ -93,9 +98,9 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const maxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const translationQueueRef = useRef<Promise<void>>(Promise.resolve())
   const translateBufferedSegmentRef = useRef<
-    (id: string, text: string, candidates: string[], direction: Direction | null) => Promise<void>
+    (id: string, order: number, text: string, candidates: string[], direction: Direction | null) => Promise<void>
   >(async () => {})
-  const lastQueuedRef = useRef<{ text: string; ts: number } | null>(null)
+  const lastQueuedRef = useRef<{ order: number; text: string; ts: number } | null>(null)
   const generationRef = useRef(0)
 
   const hasProviderConfigured = useMemo(
@@ -135,6 +140,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   const flushPending = useCallback(() => {
     clearBufferTimers()
     const text = pendingTextRef.current.trim()
+    const order = pendingOrderRef.current
     const direction = pendingDirectionRef.current
     pendingTextRef.current = ''
     pendingDirectionRef.current = null
@@ -149,30 +155,27 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
       : direction.source ? 'known' : settings.performanceMode === 'normal' ? 'detecting' : 'unknown'
     const now = Date.now()
     const lastQueued = lastQueuedRef.current
-    if (lastQueued?.text === text && now - lastQueued.ts < simulSegmentDuplicateWindowMs) return
-    lastQueuedRef.current = { text, ts: now }
+    if (lastQueued?.text === text && order > lastQueued.order && now - lastQueued.ts < simulSegmentDuplicateWindowMs) return
+    lastQueuedRef.current = { order, text, ts: now }
 
     // Show the entry right away: translations run one segment at a time, so
     // the text would otherwise vanish until the earlier ones finish.
     const id = `s${++idCounterRef.current}`
-    setEntries((current) =>
-      [
-        ...current,
-        {
-          id,
-          original: text,
-          ts: now,
-          sourceLanguage: direction?.source,
-          direction: entryDirection,
-          results: candidates.map((language) => ({ language, text: '', status: 'pending' as const })),
-        },
-      ].slice(-maxSimulEntries),
-    )
+    const entry: SimulTranslationEntry = {
+      id,
+      order,
+      original: text,
+      ts: now,
+      sourceLanguage: direction?.source,
+      direction: entryDirection,
+      results: candidates.map((language) => ({ language, text: '', status: 'pending' })),
+    }
+    setEntries((current) => insertBySpeechOrder(current, entry).slice(-maxSimulEntries))
 
     const generation = generationRef.current
     const translate = translateBufferedSegmentRef.current
     translationQueueRef.current = translationQueueRef.current
-      .then(() => (generation === generationRef.current ? translate(id, text, candidates, direction) : undefined))
+      .then(() => (generation === generationRef.current ? translate(id, order, text, candidates, direction) : undefined))
       // translateBufferedSegment handles per-request failures. This catch
       // keeps an unexpected failure from permanently rejecting the queue.
       .catch(() => {})
@@ -222,9 +225,9 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   }, [])
 
   const translateBufferedSegment = useCallback(
-    async (id: string, text: string, candidates: string[], direction: Direction | null) => {
+    async (id: string, order: number, text: string, candidates: string[], direction: Direction | null) => {
       const generation = generationRef.current
-      const contextText = contextRef.current.join('\n')
+      const contextText = contextRef.current.filter((item) => item.order < order).map((item) => item.text).join('\n')
 
       let targets = candidates
       let source = direction?.source
@@ -301,7 +304,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
       )
 
       if (generation !== generationRef.current) return
-      contextRef.current = [...contextRef.current, text].slice(-simulContextSize)
+      contextRef.current = insertBySpeechOrder(contextRef.current, { order, text }).slice(-simulContextSize)
     },
     [settings, updateEntry],
   )
@@ -309,9 +312,9 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
   translateBufferedSegmentRef.current = translateBufferedSegment
 
   const submitSegment = useCallback(
-    (text: string, utterance?: SimulUtterance) => {
+    (text: string, utterance: SimulUtterance) => {
       const trimmed = text.trim()
-      const languages = utterance?.conversation
+      const { conversation: languages, order } = utterance
       if (!enabled || !trimmed || (!languages && targetLanguages.length === 0) || !hasProviderConfigured) return
 
       const direction = languages
@@ -323,7 +326,12 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
       const joinable = pending && direction
         ? pending.source !== undefined && pending.source === direction.source && pending.languages.join() === direction.languages.join()
         : !pending && !direction
-      if (pendingTextRef.current && !joinable) flushPending()
+      // A timeout can leave a gap. Never merge across it, and insert late
+      // fragments immediately instead of showing them as live text at the end.
+      const late = order < lastOrderRef.current
+      if (pendingTextRef.current && (!joinable || order !== lastOrderRef.current + 1)) flushPending()
+      lastOrderRef.current = Math.max(lastOrderRef.current, order)
+      pendingOrderRef.current = order
       pendingDirectionRef.current = direction
 
       const wasEmpty = !pendingTextRef.current
@@ -341,7 +349,7 @@ export function useSimultaneousTranslation(settings: ProviderSettings) {
       }
       if (wasEmpty) maxWaitTimerRef.current = setTimeout(flushPending, simulSegmentMaxWaitMs)
 
-      if (sentenceEndPattern.test(pendingTextRef.current) || pendingTextRef.current.length >= simulSegmentMaxChars) {
+      if (late || sentenceEndPattern.test(pendingTextRef.current) || pendingTextRef.current.length >= simulSegmentMaxChars) {
         flushPending()
       }
     },

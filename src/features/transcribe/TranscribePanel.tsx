@@ -4,6 +4,7 @@ import { Switch } from '@tik-choco/mistai/preact'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { languageOptions, transcribeLangStorageKey } from '../../constants'
 import { t } from '../../i18n'
+import { insertBySpeechOrder, nextSpeechOrder } from '../../lib/speechOrder'
 import { appendTranscript } from '../../lib/format'
 import { conversationLanguages, languageForSpeechCode, sttLanguageCodes } from '../../lib/conversationLanguage'
 import { languageDisplayName, languageOptionLabel } from '../../lib/language'
@@ -43,21 +44,22 @@ function saveTranscribeLang(lang: string): void {
 export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOpenSettings }: TranscribePanelProps): JSX.Element {
   const simul = useSimultaneousTranslation(settings)
 
-  const [logText, setLogText] = useState('')
+  const [log, setLog] = useState<{ order: number; text: string }[]>([])
+  const logText = useMemo(() => log.reduce((base, item) => appendTranscript(base, item.text), ''), [log])
   const [keepLog, setKeepLog] = useState(true)
   const lastFinalRef = useRef('')
 
   const handleFinalResult = useCallback(
     (text: string) => {
-      void simul.submitSegment(text)
+      const order = nextSpeechOrder()
+      void simul.submitSegment(text, { order, conversation: null, detectedLanguages: [] })
       const last = lastFinalRef.current
       lastFinalRef.current = text
-      setLogText((current) => {
-        if (!keepLog) return text
-        // Some mobile engines finalize one utterance repeatedly as it grows
-        // ("hello", "hello there"); keep only the longest version.
-        const base = last && text.startsWith(last) && current.endsWith(last) ? current.slice(0, -last.length) : current
-        return appendTranscript(base, text)
+      setLog((current) => {
+        if (!keepLog) return [{ order, text }]
+        // Some mobile engines repeatedly finalize a growing utterance.
+        const replace = last && text.startsWith(last) && current.at(-1)?.text === last
+        return [...(replace ? current.slice(0, -1) : current), { order, text }]
       })
     },
     [simul.submitSegment, keepLog],
@@ -67,9 +69,13 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
   // Configured STT (API/Network) takes priority via the batch-segment path;
   // the browser's live recognition is the fallback when none is configured.
   const handleSttSegment = useCallback(
-    (text: string, info: { languages: string[]; context: string[] | null }) => {
-      void simul.submitSegment(text, { conversation: info.context, detectedLanguages: info.languages })
-      setLogText((current) => (keepLog ? appendTranscript(current, text) : text))
+    (text: string, info: { order: number; languages: string[]; context: string[] | null }) => {
+      void simul.submitSegment(text, { order: info.order, conversation: info.context, detectedLanguages: info.languages })
+      lastFinalRef.current = ''
+      setLog((current) => {
+        const ordered = insertBySpeechOrder(current, { order: info.order, text })
+        return keepLog ? ordered : ordered.slice(-1)
+      })
     },
     [simul.submitSegment, keepLog],
   )
@@ -115,7 +121,7 @@ export function TranscribePanel({ active, settings, sttSettings, llmConfig, onOp
   )
 
   useEffect(() => {
-    if (!keepLog) setLogText('')
+    if (!keepLog) setLog([])
   }, [keepLog])
 
   if (!speech.isSupported && !usingApiStt) {

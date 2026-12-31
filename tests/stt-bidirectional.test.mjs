@@ -145,7 +145,7 @@ async function mount(t, { codes = ['ja', 'en'], model = 'gpt-transcribe', audio,
     speechLang: 'ja-JP',
     bidirectionalLanguages: codes,
     getContext: () => 'initial',
-    onSegment: (text, info) => segments.push({ text, ...info }),
+    onSegment: (text, { languages, context }) => segments.push({ text, languages, context }),
   }
   let stt
   function Probe(params) {
@@ -173,7 +173,7 @@ async function mount(t, { codes = ['ja', 'en'], model = 'gpt-transcribe', audio,
   }
 }
 
-test('two-way batch drops idle chunks, snapshots hints at recorder start and context at speech start', async (t) => {
+test('two-way batch drops idle chunks, snapshots hints and context together at speech start', async (t) => {
   const view = await mount(t)
   const { contexts, recorders, forms, segments, tracks } = view
   const [tap] = contexts
@@ -189,19 +189,19 @@ test('two-way batch drops idle chunks, snapshots hints at recorder start and con
   view.tick(8000)
   assert.equal(recorders[1].state, 'recording', 'onset is protected')
   view.feed(0.1, 7)
-  view.update({ getContext: () => 'next' })
+  view.update({ bidirectionalLanguages: ['ja', 'zh'], getContext: () => 'next' })
   view.tick(8000)
   assert.equal(recorders[1].state, 'recording')
   view.feed(0, 30)
   await flush()
   assert.equal(recorders.length, 3)
-  assert.deepEqual(forms[0].getAll('languages[]'), ['ja', 'en'])
+  assert.deepEqual(forms[0].getAll('languages[]'), ['en', 'fr'])
   assert.deepEqual(segments, [{ text: 'segment 1', context: 'speaking', languages: ['fr'] }])
 
   view.feed(0.1, 10)
   view.stop()
   await flush()
-  assert.deepEqual(forms[1].getAll('languages[]'), ['en', 'fr'])
+  assert.deepEqual(forms[1].getAll('languages[]'), ['ja', 'zh'])
   assert.deepEqual(segments[1], { text: 'segment 2', context: 'next', languages: ['fr'] })
   assert.equal(tap.processor.onaudioprocess, null)
   for (const fn of [tap.processor.disconnect, tap.source.disconnect, tap.close, tracks[0].stop]) {

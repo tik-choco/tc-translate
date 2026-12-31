@@ -1,3 +1,4 @@
+import { nextSpeechOrder } from './speechOrder'
 import { bytesToBase64 } from '@tik-choco/mistai'
 import { normalizeBaseUrl } from '@tik-choco/mistai/llm-config'
 import { SilenceSegmenter } from './silenceSegmenter'
@@ -36,7 +37,7 @@ type RealtimeParams<C> = {
   languages?: string[]
   getContext?: () => C
   onLiveText: (text: string) => void
-  onSegment: (text: string, info: { languages: string[]; context: C }) => void
+  onSegment: (text: string, info: { order: number; languages: string[]; context: C }) => void
   onError: (message: string) => void
   /** Fired when the server closes the socket after a successful start. */
   onClose: () => void
@@ -55,7 +56,6 @@ function trackTurns<C>(params: RealtimeParams<C>) {
   const committed: Turn<C>[] = []
   const localContexts: C[] = []
   const getContext = () => params.getContext?.() as C
-  let nextOrder = 0
 
   function item(id?: string, commit = false): Turn<C> {
     const existing = unfinished.get(id)
@@ -68,7 +68,7 @@ function trackTurns<C>(params: RealtimeParams<C>) {
   }
 
   function liveText() {
-    const turns = [...unfinished.values()].sort((a, b) => (a.order ?? nextOrder) - (b.order ?? nextOrder))
+    const turns = [...unfinished.values()].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
     params.onLiveText(turns.map((turn) => turn.partial).join(''))
   }
 
@@ -76,7 +76,7 @@ function trackTurns<C>(params: RealtimeParams<C>) {
     if (!turn.result) return
     clearTimeout(turn.timer)
     const { text, languages } = turn.result
-    params.onSegment(text, { languages, context: turn.context })
+    params.onSegment(text, { order: turn.order ?? nextSpeechOrder(), languages, context: turn.context })
   }
 
   // Only skip missing results on timeout or shutdown. Skipped items remain
@@ -95,7 +95,7 @@ function trackTurns<C>(params: RealtimeParams<C>) {
     commit(id: string) {
       if (unfinished.get(id)?.order !== undefined) return
       const turn = item(id, true)
-      turn.order = nextOrder++
+      turn.order = nextSpeechOrder()
       committed.push(turn)
       if (turn.partial) liveText()
     },
@@ -190,7 +190,22 @@ export function startRealtimeStt<C = undefined>(
     }
     params.signal.addEventListener('abort', onAbort)
 
+    let speaking = false
+    let pendingLanguages: string[] | undefined
+
+    function endSpeech() {
+      speaking = false
+      if (pendingLanguages) setLanguages(pendingLanguages)
+      pendingLanguages = undefined
+    }
+
     function setLanguages(codes: string[]) {
+      // Session updates affect the current buffer. Apply only the latest
+      // change after committing the speech captured with the previous hints.
+      if (speaking) {
+        pendingLanguages = codes.slice()
+        return
+      }
       if (stopped || ws.readyState !== WebSocket.OPEN) return
       const languages = codes.map((code) => code.trim()).filter(Boolean)
       const hints = usesLanguageList(model)
@@ -237,7 +252,6 @@ export function startRealtimeStt<C = undefined>(
         const segmenter = manual ? new SilenceSegmenter() : null
         const preRoll: Float32Array[] = []
         let buffered = 0
-        let speaking = false
         processor.onaudioprocess = (event) => {
           if (stopped || ws.readyState !== WebSocket.OPEN) return
           const frame = event.inputBuffer.getChannelData(0)
@@ -262,8 +276,8 @@ export function startRealtimeStt<C = undefined>(
           }
           append(frame)
           if (boundary === 'end') {
-            speaking = false
             ws.send(JSON.stringify({ type: 'input_audio_buffer.commit' }))
+            endSpeech()
           }
         }
         source.connect(processor)
@@ -300,9 +314,11 @@ export function startRealtimeStt<C = undefined>(
         clearTimeout(readyTimer)
         void startCapture()
       } else if (message.type === 'input_audio_buffer.speech_started' && id) {
+        if (!manual) speaking = true
         turns.speechStart(id)
       } else if (message.type === 'input_audio_buffer.committed' && id) {
         turns.commit(id)
+        if (!manual) endSpeech()
       } else if (message.type === 'conversation.item.input_audio_transcription.delta') {
         if (message.delta) turns.delta(id, message.delta)
       } else if (message.type === 'conversation.item.input_audio_transcription.completed') {
